@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/config/execution-config.v1.schema.json",
+  "title": "ExecutionConfig v1",
+  "description": "The effective configuration of one execution, snapshotted by the backend into app.research_execution.config: system defaults, then user overrides, then clamped to the hard caps. Every field is present in a snapshot. The limit defaults are the values approved in D-18 (i) on 2026-12-18; the report reserve defaults were approved as initial configurable defaults on the same day. Hard caps (backend configuration, not enforced by this schema so they can change without a new version): maxDurationSeconds 3600, maxEstimatedCostUsd 10.00.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "configSchemaVersion",
+    "domain",
+    "limits",
+    "reportReserve"
+  ],
+  "properties": {
+    "configSchemaVersion": {
+      "const": 1
+    },
+    "domain": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/researchDomain"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxIterations",
+        "maxQueriesPerIteration",
+        "maxSourcesPerExecution",
+        "maxSourcesPerIteration",
+        "maxDurationSeconds",
+        "maxEstimatedCostUsd",
+        "maxTotalTokens"
+      ],
+      "properties": {
+        "maxIterations": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Research iterations, including the first."
+        },
+        "maxQueriesPerIteration": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 10,
+          "description": "Search queries per iteration."
+        },
+        "maxSourcesPerExecution": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Collected sources per execution (spec §6.3 'per task')."
+        },
+        "maxSourcesPerIteration": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "description": "Collected sources per iteration."
+        },
+        "maxDurationSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "default": 1200,
+          "description": "Wall-clock limit from the first start; hard cap 3600."
+        },
+        "maxEstimatedCostUsd": {
+          "type": "number",
+          "minimum": 0.01,
+          "default": 2.0,
+          "description": "Estimated cost limit in USD; hard cap 10.00."
+        },
+        "maxTotalTokens": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Token limit across all LLM calls. null, the default, means no token limit: tokens are unlimited unless configured. The cost and time limits still apply."
+        }
+      }
+    },
+    "reportReserve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budgetFraction",
+        "seconds"
+      ],
+      "description": "Budget and time held back for report generation (ADR-006 decision 6). Best effort, not a guarantee: pre-flight estimates can be wrong, and an infrastructure or provider failure can prevent the report however much reserve is left. Those cases follow ADR-006 decision 8 (an evidence summary, or no report if the worker is gone).",
+      "properties": {
+        "budgetFraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "default": 0.15,
+          "description": "Share of the cost limit, and of the token limit when one is set, that research nodes leave for the report."
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 180,
+          "description": "Seconds before the deadline that research nodes leave for the report."
+        }
+      }
+    }
+  }
+}

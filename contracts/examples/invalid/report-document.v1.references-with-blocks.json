@@ -1,0 +1,20 @@
+{
+  "reportSchemaVersion": 1,
+  "kind": "NARRATIVE",
+  "title": "HNSW and IVFFlat in pgvector",
+  "sections": [
+    {
+      "sectionId": "references",
+      "type": "REFERENCES",
+      "heading": "References",
+      "blocks": [
+        {
+          "blockId": "r1",
+          "statementType": "CONTEXT",
+          "text": "A reference written by the model.",
+          "citations": []
+        }
+      ]
+    }
+  ]
+}

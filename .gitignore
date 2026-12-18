@@ -1,0 +1,138 @@
+### IntelliJ IDEA / JetBrains ###
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+### Java (Maven / Gradle) ###
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+### Python ###
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Packaging & Distribution
+dist/
+build/
+develop-eggs/
+eggs/
+.eggs/
+# Anchored to the repository root: an unanchored "lib/" would also hide
+# infrastructure/lib/ (CDK stacks) and frontend/src/lib/.
+/lib/
+/lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing, Linting & Type Checking
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+coverage.xml
+*.cover
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Jupyter
+.ipynb_checkpoints
+
+### Node / TypeScript / React ###
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store/
+.npm
+.yarn-integrity
+.eslintcache
+.stylelintcache
+
+# TypeScript
+*.tsbuildinfo
+
+# React / Vite / Next.js Build Outputs
+dist/
+build/
+.next/
+out/
+coverage/
+.nyc_output
+
+### Environment & Secrets ###
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+*.pem
+*.key
+
+### OS & Logs ###
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.log
+logs/
+
+### Project-specific ###
+# Maven wrapper jar must stay committed if the wrapper uses one (overrides *.jar above)
+!.mvn/wrapper/maven-wrapper.jar
+# AWS CDK
+cdk.out/
+.cdk.staging/
+# Playwright
+playwright-report/
+test-results/
+# Keep the example environment file (it holds placeholders only)
+!.env.example

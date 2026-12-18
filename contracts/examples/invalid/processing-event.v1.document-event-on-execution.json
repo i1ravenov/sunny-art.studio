@@ -1,0 +1,18 @@
+{
+  "eventType": "DOCUMENT_INGESTED",
+  "schemaVersion": 1,
+  "subjectType": "EXECUTION",
+  "subjectId": "0193f3c2-6b20-7c3f-8d52-3e9f7a1b2c03",
+  "projectId": "0193f3c2-5a10-7b2e-9c41-2d8e6f0a1b01",
+  "seq": 45,
+  "audience": "INTERNAL",
+  "occurredAt": "2026-12-18T10:16:00Z",
+  "correlationId": "0193f3c2-6b20-7c3f-8d52-3e9f7a1b2c99",
+  "payload": {
+    "sourceId": "0193f3c2-b070-7295-83c8-9ef5d0718209",
+    "snapshotId": "0193f3c2-b070-7295-83c8-9ef5d071820a",
+    "pageCount": 42,
+    "chunkCount": 168,
+    "language": "en"
+  }
+}

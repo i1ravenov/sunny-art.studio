@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/execution-completed.v1.schema.json",
+  "title": "EXECUTION_COMPLETED payload v1",
+  "description": "The workflow reached its end and produced a report. Outcome and reason follow D-05; an evidence summary only ends a COMPLETED run when the reserve or the time ran out (ADR-006 decision 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outcome",
+    "completionReason",
+    "reportId",
+    "reportKind",
+    "totals"
+  ],
+  "properties": {
+    "outcome": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/outcome"
+    },
+    "completionReason": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/completionReason"
+    },
+    "reportId": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "reportKind": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/reportKind"
+    },
+    "totals": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/usageTotals"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "COMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "completionReason": {
+            "const": "CRITERIA_MET"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "INCOMPLETE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "completionReason": {
+            "not": {
+              "const": "CRITERIA_MET"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reportKind": {
+            "const": "EVIDENCE_SUMMARY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "const": "INCOMPLETE"
+          },
+          "completionReason": {
+            "enum": [
+              "BUDGET_EXHAUSTED",
+              "TIME_LIMIT"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

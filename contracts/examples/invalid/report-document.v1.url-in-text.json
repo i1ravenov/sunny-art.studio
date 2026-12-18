@@ -1,0 +1,20 @@
+{
+  "reportSchemaVersion": 1,
+  "kind": "NARRATIVE",
+  "title": "HNSW and IVFFlat in pgvector",
+  "sections": [
+    {
+      "sectionId": "findings",
+      "type": "FINDINGS",
+      "heading": "Findings",
+      "blocks": [
+        {
+          "blockId": "f2",
+          "statementType": "INTERPRETATION",
+          "text": "See https://example.org/benchmark for details.",
+          "citations": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/document-ingestion-failed.v1.schema.json",
+  "title": "DOCUMENT_INGESTION_FAILED payload v1",
+  "description": "INTERNAL. Ingestion ended with a document failure code (docs/architecture/messaging.md §8.8). The backend sets the document to FAILED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "failureCode",
+    "message",
+    "retryable"
+  ],
+  "properties": {
+    "failureCode": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/documentFailureCode"
+    },
+    "message": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/safeMessage"
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  }
+}

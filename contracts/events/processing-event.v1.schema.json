@@ -1,0 +1,510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/processing-event.v1.schema.json",
+  "title": "Processing event v1",
+  "description": "AI service → backend: one row of research.processing_event, written in the same transaction as the artifacts it describes (ADR-002). An event is identified by (subjectId, seq); seq is gap-free and ordered per subject. occurredAt is the row's created_at. The payload schema is chosen by eventType. Each event type has a fixed subject type and audience. Producers, consumers and the backend's handling of each event: docs/architecture/messaging.md §8.8. The backend maps USER-audience events to public API DTOs; this schema is never exposed to browsers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventType",
+    "schemaVersion",
+    "subjectType",
+    "subjectId",
+    "projectId",
+    "seq",
+    "audience",
+    "occurredAt",
+    "correlationId",
+    "payload"
+  ],
+  "properties": {
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "EXECUTION_STARTED",
+        "STAGE_CHANGED",
+        "PLAN_CREATED",
+        "SEARCH_STARTED",
+        "SOURCES_COLLECTED",
+        "SOURCES_PROCESSED",
+        "EVIDENCE_ANALYSIS_STARTED",
+        "ITERATION_STARTED",
+        "USAGE_UPDATED",
+        "REPORT_CREATED",
+        "EXECUTION_COMPLETED",
+        "EXECUTION_FAILED",
+        "EXECUTION_CANCELLED",
+        "DOCUMENT_PROCESSING_STARTED",
+        "DOCUMENT_INGESTED",
+        "DOCUMENT_INGESTION_FAILED",
+        "DOCUMENT_DELETED"
+      ]
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "subjectType": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/subjectType"
+    },
+    "subjectId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid",
+      "description": "The execution or document the event belongs to."
+    },
+    "projectId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "seq": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/positiveInteger",
+      "description": "Per-subject sequence number, allocated by the lease holder."
+    },
+    "audience": {
+      "type": "string",
+      "enum": [
+        "USER",
+        "INTERNAL"
+      ]
+    },
+    "occurredAt": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/timestamp"
+    },
+    "correlationId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "dedupeKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Optional natural key that makes re-emitting the same fact after a crash a no-op."
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "EXECUTION_STARTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/execution-started.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "STAGE_CHANGED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/stage-changed.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "PLAN_CREATED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/plan-created.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "SEARCH_STARTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/search-started.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "SOURCES_COLLECTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/sources-collected.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "SOURCES_PROCESSED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/sources-processed.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "EVIDENCE_ANALYSIS_STARTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/evidence-analysis-started.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "ITERATION_STARTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/iteration-started.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "USAGE_UPDATED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "INTERNAL"
+          },
+          "payload": {
+            "$ref": "payloads/usage-updated.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "REPORT_CREATED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/report-created.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "EXECUTION_COMPLETED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/execution-completed.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "EXECUTION_FAILED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/execution-failed.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "EXECUTION_CANCELLED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "EXECUTION"
+          },
+          "audience": {
+            "const": "USER"
+          },
+          "payload": {
+            "$ref": "payloads/execution-cancelled.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "DOCUMENT_PROCESSING_STARTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "DOCUMENT"
+          },
+          "audience": {
+            "const": "INTERNAL"
+          },
+          "payload": {
+            "$ref": "payloads/document-processing-started.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "DOCUMENT_INGESTED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "DOCUMENT"
+          },
+          "audience": {
+            "const": "INTERNAL"
+          },
+          "payload": {
+            "$ref": "payloads/document-ingested.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "DOCUMENT_INGESTION_FAILED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "DOCUMENT"
+          },
+          "audience": {
+            "const": "INTERNAL"
+          },
+          "payload": {
+            "$ref": "payloads/document-ingestion-failed.v1.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "eventType": {
+            "const": "DOCUMENT_DELETED"
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "subjectType": {
+            "const": "DOCUMENT"
+          },
+          "audience": {
+            "const": "INTERNAL"
+          },
+          "payload": {
+            "$ref": "payloads/document-deleted.v1.schema.json"
+          }
+        }
+      }
+    }
+  ]
+}

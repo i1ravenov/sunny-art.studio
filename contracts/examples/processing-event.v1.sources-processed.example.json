@@ -1,0 +1,16 @@
+{
+  "eventType": "SOURCES_PROCESSED",
+  "schemaVersion": 1,
+  "subjectType": "EXECUTION",
+  "subjectId": "0193f3c2-6b20-7c3f-8d52-3e9f7a1b2c03",
+  "projectId": "0193f3c2-5a10-7b2e-9c41-2d8e6f0a1b01",
+  "seq": 6,
+  "audience": "USER",
+  "occurredAt": "2026-12-18T10:16:00Z",
+  "correlationId": "0193f3c2-6b20-7c3f-8d52-3e9f7a1b2c99",
+  "payload": {
+    "iterationNo": 1,
+    "processedCount": 15,
+    "failedCount": 3
+  }
+}

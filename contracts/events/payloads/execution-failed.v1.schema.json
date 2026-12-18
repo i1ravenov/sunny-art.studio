@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/execution-failed.v1.schema.json",
+  "title": "EXECUTION_FAILED payload v1",
+  "description": "A technical failure ended the execution (D-05). Written by the worker when it is still alive; failures detected by the backend watchdog produce no event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "failureCode",
+    "message",
+    "retryable",
+    "reportId"
+  ],
+  "properties": {
+    "failureCode": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/failureCode"
+    },
+    "message": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/safeMessage"
+    },
+    "retryable": {
+      "type": "boolean",
+      "description": "Whether starting a new execution may succeed."
+    },
+    "reportId": {
+      "oneOf": [
+        {
+          "$ref": "../../common/defs.v1.schema.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The evidence summary written for this run, or null if none could be written."
+    },
+    "totals": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/usageTotals"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/document-ingested.v1.schema.json",
+  "title": "DOCUMENT_INGESTED payload v1",
+  "description": "INTERNAL. The document was extracted, chunked and embedded. The backend sets the document to READY and stores sourceId.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sourceId",
+    "snapshotId",
+    "chunkCount"
+  ],
+  "properties": {
+    "sourceId": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "snapshotId": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "pageCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/nonNegativeInteger"
+    },
+    "chunkCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/nonNegativeInteger"
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}$"
+    }
+  }
+}

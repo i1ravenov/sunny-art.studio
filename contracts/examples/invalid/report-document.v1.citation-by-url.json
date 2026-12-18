@@ -1,0 +1,25 @@
+{
+  "reportSchemaVersion": 1,
+  "kind": "NARRATIVE",
+  "title": "HNSW and IVFFlat in pgvector",
+  "sections": [
+    {
+      "sectionId": "conclusions",
+      "type": "CONCLUSIONS",
+      "heading": "Conclusions",
+      "blocks": [
+        {
+          "blockId": "c1",
+          "statementType": "CONCLUSION",
+          "text": "HNSW is the safer default when data arrives incrementally.",
+          "citations": [
+            {
+              "evidenceId": "0193f3c2-9e50-7073-81a6-7cd3be5f6007",
+              "url": "x"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

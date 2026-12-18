@@ -1,0 +1,36 @@
+{
+  "reportSchemaVersion": 1,
+  "kind": "NARRATIVE",
+  "title": "HNSW and IVFFlat in pgvector",
+  "sections": [
+    {
+      "sectionId": "findings",
+      "type": "FINDINGS",
+      "heading": "Findings",
+      "blocks": [
+        {
+          "blockId": "f1",
+          "statementType": "FINDING",
+          "text": "HNSW indexes can be built on an empty table, while IVFFlat needs representative data before the index is built.",
+          "citations": [],
+          "claimIds": [
+            "0193f3c2-9e40-7062-8195-6bc2ad4e5f27"
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "limitations",
+      "type": "LIMITATIONS",
+      "heading": "Limitations",
+      "blocks": [
+        {
+          "blockId": "l1",
+          "statementType": "LIMITATION",
+          "text": "Only English-language sources were collected.",
+          "citations": []
+        }
+      ]
+    }
+  ]
+}

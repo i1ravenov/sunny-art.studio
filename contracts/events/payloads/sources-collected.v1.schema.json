@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/sources-collected.v1.schema.json",
+  "title": "SOURCES_COLLECTED payload v1",
+  "description": "Search results were ranked and sources selected for fetching.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "iterationNo",
+    "resultCount",
+    "selectedCount"
+  ],
+  "properties": {
+    "iterationNo": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/positiveInteger"
+    },
+    "resultCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/nonNegativeInteger"
+    },
+    "selectedCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/nonNegativeInteger"
+    }
+  }
+}

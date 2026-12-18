@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/messages/research-execution-requested.v1.schema.json",
+  "title": "research.execution.requested v1",
+  "description": "Backend → AI service, queue research-jobs: run or resume a research execution. The configuration snapshot is read from app.worker_execution_v. Delivery is at least once and duplicates are normal: consumers must be idempotent. The message carries only identifiers; everything else is read from the database. Ownership of the work is decided by the research.job_run lease, not by the message: a worker takes the lease, then deletes the message. At most 4 attempts (1 initial + 3 retries) per subject (ADR-002).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "messageId",
+    "messageType",
+    "messageVersion",
+    "correlationId",
+    "occurredAt",
+    "projectId",
+    "ownerId",
+    "executionId",
+    "dispatchNo"
+  ],
+  "properties": {
+    "messageId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid",
+      "description": "Unique per published message. A relay retry publishes the same messageId again."
+    },
+    "messageType": {
+      "const": "research.execution.requested"
+    },
+    "messageVersion": {
+      "const": 1
+    },
+    "correlationId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid",
+      "description": "Ties logs, events and provider calls of one request together."
+    },
+    "occurredAt": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/timestamp"
+    },
+    "projectId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "ownerId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "executionId": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "dispatchNo": {
+      "$ref": "../common/defs.v1.schema.json#/$defs/positiveInteger",
+      "description": "1 for the first dispatch; the watchdog increments it for each re-dispatch."
+    }
+  }
+}

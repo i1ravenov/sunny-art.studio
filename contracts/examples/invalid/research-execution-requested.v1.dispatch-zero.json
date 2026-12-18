@@ -1,0 +1,11 @@
+{
+  "messageId": "0193f3c2-6b21-7d40-9e63-4fa08b2c3d05",
+  "messageType": "research.execution.requested",
+  "messageVersion": 1,
+  "correlationId": "0193f3c2-6b20-7c3f-8d52-3e9f7a1b2c99",
+  "occurredAt": "2026-12-18T10:15:00Z",
+  "projectId": "0193f3c2-5a10-7b2e-9c41-2d8e6f0a1b01",
+  "ownerId": "0193f3c2-4f00-7a11-8b22-3c4d5e6f7a02",
+  "executionId": "0193f3c2-6b20-7c3f-8d52-3e9f7a1b2c03",
+  "dispatchNo": 0
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/stage-changed.v1.schema.json",
+  "title": "STAGE_CHANGED payload v1",
+  "description": "The workflow moved to another stage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stage",
+    "iterationNo"
+  ],
+  "properties": {
+    "stage": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/executionStage"
+    },
+    "iterationNo": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/positiveInteger"
+    }
+  }
+}

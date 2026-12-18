@@ -1,0 +1,16 @@
+{
+  "configSchemaVersion": 1,
+  "domain": "GENERAL_RESEARCH",
+  "limits": {
+    "maxIterations": 3,
+    "maxQueriesPerIteration": 10,
+    "maxSourcesPerIteration": 20,
+    "maxDurationSeconds": 1200,
+    "maxEstimatedCostUsd": 2.0,
+    "maxTotalTokens": null
+  },
+  "reportReserve": {
+    "budgetFraction": 0.15,
+    "seconds": 180
+  }
+}

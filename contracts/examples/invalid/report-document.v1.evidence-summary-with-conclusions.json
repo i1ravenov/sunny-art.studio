@@ -1,0 +1,105 @@
+{
+  "reportSchemaVersion": 1,
+  "kind": "EVIDENCE_SUMMARY",
+  "title": "Evidence summary: HNSW and IVFFlat in pgvector",
+  "sections": [
+    {
+      "sectionId": "question",
+      "type": "RESEARCH_QUESTION",
+      "heading": "Research question",
+      "blocks": [
+        {
+          "blockId": "q1",
+          "statementType": "CONTEXT",
+          "text": "Which trade-offs matter when choosing between HNSW and IVFFlat indexes in pgvector?",
+          "citations": []
+        }
+      ]
+    },
+    {
+      "sectionId": "method",
+      "type": "SCOPE_AND_METHODOLOGY",
+      "heading": "Scope and method",
+      "blocks": [
+        {
+          "blockId": "m1",
+          "statementType": "CONTEXT",
+          "text": "Verification statuses describe whether the collected evidence is sufficient and consistent for each claim. They do not establish that a claim is true.",
+          "citations": []
+        }
+      ]
+    },
+    {
+      "sectionId": "evidence",
+      "type": "EVIDENCE",
+      "heading": "Claims and evidence",
+      "blocks": [
+        {
+          "blockId": "f1",
+          "statementType": "FINDING",
+          "text": "HNSW indexes can be built on an empty table, while IVFFlat needs representative data before the index is built.",
+          "citations": [
+            {
+              "evidenceId": "0193f3c2-9e50-7073-81a6-7cd3be5f6007"
+            },
+            {
+              "evidenceId": "0193f3c2-9e50-7073-81a6-7cd3be5f6017"
+            }
+          ],
+          "claimIds": [
+            "0193f3c2-9e40-7062-8195-6bc2ad4e5f27"
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "unresolved",
+      "type": "UNRESOLVED_QUESTIONS",
+      "heading": "Unresolved questions",
+      "blocks": [
+        {
+          "blockId": "u1",
+          "statementType": "OPEN_QUESTION",
+          "text": "How do build times compare at ten million rows?",
+          "citations": []
+        }
+      ]
+    },
+    {
+      "sectionId": "limitations",
+      "type": "LIMITATIONS",
+      "heading": "Limitations",
+      "blocks": [
+        {
+          "blockId": "l1",
+          "statementType": "LIMITATION",
+          "text": "No narrative report was written because the remaining report budget was too small. This summary lists the collected evidence without synthesis.",
+          "citations": []
+        }
+      ]
+    },
+    {
+      "sectionId": "references",
+      "type": "REFERENCES",
+      "heading": "References",
+      "blocks": []
+    },
+    {
+      "sectionId": "conclusions",
+      "type": "CONCLUSIONS",
+      "heading": "Conclusions",
+      "blocks": [
+        {
+          "blockId": "c1",
+          "statementType": "CONCLUSION",
+          "text": "HNSW is the safer default when data arrives incrementally.",
+          "citations": [
+            {
+              "evidenceId": "0193f3c2-9e50-7073-81a6-7cd3be5f6007"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

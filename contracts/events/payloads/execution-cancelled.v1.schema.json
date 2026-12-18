@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/execution-cancelled.v1.schema.json",
+  "title": "EXECUTION_CANCELLED payload v1",
+  "description": "The worker acknowledged a cancellation at a node boundary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reportId"
+  ],
+  "properties": {
+    "reportId": {
+      "oneOf": [
+        {
+          "$ref": "../../common/defs.v1.schema.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The evidence summary written for this run, or null if none could be written."
+    },
+    "totals": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/usageTotals"
+    }
+  }
+}

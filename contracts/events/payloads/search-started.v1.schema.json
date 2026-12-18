@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/search-started.v1.schema.json",
+  "title": "SEARCH_STARTED payload v1",
+  "description": "Searches for an iteration started.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "iterationNo",
+    "queryCount"
+  ],
+  "properties": {
+    "iterationNo": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/positiveInteger"
+    },
+    "queryCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/positiveInteger"
+    }
+  }
+}

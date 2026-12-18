@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/iteration-started.v1.schema.json",
+  "title": "ITERATION_STARTED payload v1",
+  "description": "An additional iteration started because gaps remain.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "iterationNo",
+    "reason"
+  ],
+  "properties": {
+    "iterationNo": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "reason": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/safeMessage"
+    }
+  }
+}

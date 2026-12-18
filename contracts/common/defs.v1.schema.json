@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/common/defs.v1.schema.json",
+  "title": "Shared definitions v1",
+  "description": "Types and enumerations shared by the message, event, config and report schemas. Enumerations match docs/architecture/data-model.md §4.5.",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Lowercase UUID (UUIDv7 preferred)."
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "description": "RFC 3339 timestamp in UTC, ending in Z."
+    },
+    "positiveInteger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "safeMessage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Text that is safe to show to the user: no prompts, stack traces, secrets or internal identifiers beyond public ids (spec §13.3)."
+    },
+    "researchDomain": {
+      "type": "string",
+      "enum": [
+        "GENERAL_RESEARCH"
+      ]
+    },
+    "subjectType": {
+      "type": "string",
+      "enum": [
+        "EXECUTION",
+        "DOCUMENT"
+      ]
+    },
+    "executionStage": {
+      "type": "string",
+      "enum": [
+        "PLANNING",
+        "RETRIEVING",
+        "PROCESSING_SOURCES",
+        "EXTRACTING_CLAIMS",
+        "ANALYZING_EVIDENCE",
+        "ANALYZING_GAPS",
+        "REPORTING",
+        "FINALIZING"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE"
+      ]
+    },
+    "completionReason": {
+      "type": "string",
+      "enum": [
+        "CRITERIA_MET",
+        "ITERATION_LIMIT",
+        "NO_NEW_EVIDENCE",
+        "BUDGET_EXHAUSTED",
+        "TIME_LIMIT",
+        "NO_SOURCES"
+      ],
+      "description": "Only CRITERIA_MET means a COMPLETE outcome. Technical failures are never a completion reason (D-05)."
+    },
+    "failureCode": {
+      "type": "string",
+      "enum": [
+        "PROVIDER_UNAVAILABLE",
+        "SEARCH_UNAVAILABLE",
+        "INVALID_MODEL_OUTPUT",
+        "WORKER_LOST",
+        "TIMEOUT",
+        "QUEUE_TIMEOUT",
+        "INVALID_MESSAGE",
+        "INTERNAL_ERROR"
+      ]
+    },
+    "documentFailureCode": {
+      "type": "string",
+      "enum": [
+        "UNSUPPORTED_TYPE",
+        "ENCRYPTED",
+        "MALFORMED",
+        "TOO_LARGE",
+        "NO_TEXT",
+        "PROCESSING_TIMEOUT",
+        "PROVIDER_UNAVAILABLE",
+        "INVALID_MESSAGE",
+        "INTERNAL_ERROR"
+      ],
+      "description": "Meaning and retryability of each code: docs/architecture/messaging.md §8.8."
+    },
+    "reportKind": {
+      "type": "string",
+      "enum": [
+        "NARRATIVE",
+        "EVIDENCE_SUMMARY"
+      ],
+      "description": "NARRATIVE is written by the LLM and validated; EVIDENCE_SUMMARY is rendered deterministically from the database (ADR-006 decision 8)."
+    },
+    "statementType": {
+      "type": "string",
+      "enum": [
+        "FINDING",
+        "INTERPRETATION",
+        "HYPOTHESIS",
+        "CONCLUSION",
+        "LIMITATION",
+        "CONTEXT",
+        "OPEN_QUESTION"
+      ]
+    },
+    "usageTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputTokens",
+        "outputTokens",
+        "estimatedCostUsd",
+        "searchCalls",
+        "sourcesCollected"
+      ],
+      "properties": {
+        "inputTokens": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "outputTokens": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "estimatedCostUsd": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Estimated from the versioned price catalogue; not a billing figure."
+        },
+        "searchCalls": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "sourcesCollected": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        }
+      }
+    }
+  }
+}

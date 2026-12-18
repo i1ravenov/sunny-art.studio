@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/document-deleted.v1.schema.json",
+  "title": "DOCUMENT_DELETED payload v1",
+  "description": "INTERNAL. The deletion handler removed the document's chunks and extracted text; evidence quotes that reports cite are kept (D-18g, proposed). The backend then deletes the stored file and sets the document to DELETED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "removedChunkCount"
+  ],
+  "properties": {
+    "removedChunkCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/nonNegativeInteger"
+    }
+  }
+}

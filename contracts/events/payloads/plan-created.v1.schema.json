@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/plan-created.v1.schema.json",
+  "title": "PLAN_CREATED payload v1",
+  "description": "A research plan (or a new revision) was persisted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "planId",
+    "revision",
+    "subquestionCount"
+  ],
+  "properties": {
+    "planId": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/uuid"
+    },
+    "revision": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/positiveInteger"
+    },
+    "subquestionCount": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/positiveInteger"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sunny-art.studio/contracts/events/payloads/usage-updated.v1.schema.json",
+  "title": "USAGE_UPDATED payload v1",
+  "description": "INTERNAL. Cumulative totals, written by the node guard after a node that recorded provider calls. The backend copies them onto the execution row, and the SSE snapshot shows them. The terminal event repeats the final totals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "totals"
+  ],
+  "properties": {
+    "totals": {
+      "$ref": "../../common/defs.v1.schema.json#/$defs/usageTotals"
+    }
+  }
+}
