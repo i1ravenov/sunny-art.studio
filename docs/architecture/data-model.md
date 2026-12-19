@@ -1,6 +1,6 @@
 # Sunny Art — Domain Model and Database Design
 
-**Status:** Architecture baseline from Phase 0. Implemented so far (Phase 1, Flyway `V1`): `app_user`, `project`, `research_question`, the three database roles and their grants. Everything else is not implemented yet.
+**Status:** Architecture baseline from Phase 0. Implemented so far: `app_user`, `project`, `research_question`, the three database roles and their grants (Flyway `V1`); `research_execution`, `outbox_message`, `worker_execution_v`, `job_run`, `processing_event` and the `langgraph` schema (`V2`; `job_run` also has a `project_id` so deletion cascades). Everything else is not implemented yet.
 **Depends on decisions:** D-01, D-05, D-11 (approved). The `langgraph` schema follows D-04 (approved). The `chunk.embedding` column depends on D-10 (open). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §4 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 

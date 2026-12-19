@@ -44,6 +44,25 @@ class DatabaseRolesIT extends IntegrationTest {
         }
     }
 
+    @Test
+    void aiServiceReadsOnlyTheWorkerViewAndOwnsTheCheckpointSchema() throws Exception {
+        try (Connection ai = connect("sunny_ai", PostgresTestContainer.AI_PASSWORD);
+             Connection backend = connect("sunny_backend", PostgresTestContainer.BACKEND_PASSWORD)) {
+            execute(ai, "SELECT * FROM app.worker_execution_v");
+            for (String sql : new String[] {"SELECT 1 FROM app.research_execution",
+                    "SELECT 1 FROM app.outbox_message", "SELECT 1 FROM app.research_question"}) {
+                assertThatThrownBy(() -> execute(ai, sql))
+                        .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+            }
+            assertThatThrownBy(() -> execute(backend, "INSERT INTO research.job_run DEFAULT VALUES"))
+                    .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+            assertThatThrownBy(() -> execute(backend, "CREATE TABLE langgraph.x (id int)"))
+                    .isInstanceOf(SQLException.class).hasMessageContaining("permission denied");
+            execute(ai, "CREATE TABLE IF NOT EXISTS langgraph.probe (id int)");
+            execute(ai, "DROP TABLE langgraph.probe");
+        }
+    }
+
     /**
      * ADR-004 rule 6: deleting a project cascades into research rows, although sunny_backend
      * has no DELETE grant on research tables (referential actions run as the table owner).

@@ -52,6 +52,23 @@ springdoc:
   writer-with-default-pretty-printer: true
 
 sunny:
+  sqs:
+    endpoint: ${SUNNY_SQS_ENDPOINT:}      # empty: the real AWS endpoint of the region
+    region: ${AWS_REGION:eu-central-1}
+    research-queue: ${SUNNY_RESEARCH_QUEUE:research-jobs}
+  research:
+    max-active-per-user: 2
+    max-duration-cap-seconds: 3600          # D-18 (i) hard caps
+    max-estimated-cost-cap-usd: 10.00
+    scheduling-enabled: true
+    relay-interval: ${SUNNY_RELAY_INTERVAL:1s}
+    projector-interval: ${SUNNY_PROJECTOR_INTERVAL:1s}
+    watchdog-interval: ${SUNNY_WATCHDOG_INTERVAL:60s}
+    queue-timeout: ${SUNNY_QUEUE_TIMEOUT:30m}
+    deadline-grace: ${SUNNY_DEADLINE_GRACE:2m}
+    cancel-grace: ${SUNNY_CANCEL_GRACE:2m}
+    redispatch-after: ${SUNNY_REDISPATCH_AFTER:5m}
+    max-attempts: 4
   auth:
     dev:
       enabled: false

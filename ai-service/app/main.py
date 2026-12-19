@@ -1,9 +1,10 @@
-"""FastAPI application: health and readiness only in Phase 1.
+"""FastAPI application (health and readiness) with the processing worker beside it.
 
 The AI service never serves browser traffic (service-boundaries §3.2 rule 4); these
 endpoints are for the container orchestrator and local checks.
 """
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -16,6 +17,7 @@ from app.config import Settings
 from app.db.pool import create_pool
 from app.db.schema import format_version, schema_status
 from app.observability.logging import configure_logging
+from app.worker.supervisor import run_worker
 
 log = structlog.get_logger(__name__)
 
@@ -30,9 +32,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await pool.open(wait=False)
         app.state.pool = pool
         log.info("service_started", ai_mode=settings.ai_mode.value)
+        stop = asyncio.Event()
+        worker = asyncio.create_task(run_worker(settings, pool, stop)) if settings.worker_enabled else None
         try:
             yield
         finally:
+            stop.set()  # running work stops at its next step and releases its lease
+            if worker:
+                await worker
             await pool.close()
             log.info("service_stopped")
 

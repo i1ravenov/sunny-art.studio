@@ -4,6 +4,10 @@ springdoc:
     enabled: true
 
 sunny:
+  sqs:
+    endpoint: http://localhost:1   # replaced by tests that start an emulator
+  research:
+    scheduling-enabled: false      # tests drive the relay, projector and watchdog themselves
   auth:
     dev:
       enabled: true

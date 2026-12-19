@@ -1,6 +1,6 @@
 # Sunny Art — AI Service Design
 
-**Status:** Architecture baseline from Phase 0. Nothing described here is implemented yet.
+**Status:** Architecture baseline from Phase 0. Implemented in Phase 2: the worker runtime (§6.3) with a stub workflow. The rest is not implemented yet.
 **Depends on decisions:** D-03, D-11, D-19 (approved). The LLM gateway depends on D-09 (open; region input decided). Local emulation follows D-13 (approved). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §6.1–6.5 and §6.8–6.10 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 

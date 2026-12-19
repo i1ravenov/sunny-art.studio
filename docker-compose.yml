@@ -1,5 +1,6 @@
-# Local development stack (Phase 1). Copy .env.example to .env and set the passwords first.
+# Local development stack. Copy .env.example to .env and set the passwords first.
 # Everything binds to 127.0.0.1 only. Open http://localhost:3000 and log in as a dev user.
+# Host ports can be moved (FRONTEND_PORT, ...) to run a second stack next to this one.
 name: sunny-art
 
 services:
@@ -17,12 +18,21 @@ services:
       # Creates the three roles on first start only (an empty data volume).
       - ./scripts/local/db-init.sh:/docker-entrypoint-initdb.d/10-db-init.sh:ro
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 3s
       retries: 20
+
+  # SQS emulator (D-13). No persistence: queued messages are lost on restart, and the
+  # watchdog and queue timeout cover that.
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.7.1
+    volumes:
+      - ./scripts/local/elasticmq.conf:/opt/elasticmq.conf:ro
+    ports:
+      - "127.0.0.1:${ELASTICMQ_PORT:-9324}:9324"
 
   backend:
     build: ./backend
@@ -32,11 +42,16 @@ services:
       SUNNY_DB_MIGRATOR_PASSWORD: ${SUNNY_DB_MIGRATOR_PASSWORD}
       SUNNY_DB_BACKEND_PASSWORD: ${SUNNY_DB_BACKEND_PASSWORD}
       DEV_USER_PASSWORD: ${DEV_USER_PASSWORD:?set DEV_USER_PASSWORD in .env}
+      SUNNY_SQS_ENDPOINT: http://elasticmq:9324
+      SUNNY_WATCHDOG_INTERVAL: ${SUNNY_WATCHDOG_INTERVAL:-60s}
+      SUNNY_REDISPATCH_AFTER: ${SUNNY_REDISPATCH_AFTER:-5m}
     depends_on:
       postgres:
         condition: service_healthy
+      elasticmq:
+        condition: service_started
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
 
   ai-service:
     build: ./ai-service
@@ -46,11 +61,20 @@ services:
       SUNNY_DB_NAME: ${POSTGRES_DB:-sunny_art}
       SUNNY_DB_AI_PASSWORD: ${SUNNY_DB_AI_PASSWORD}
       LOG_FORMAT: console
+      SUNNY_SQS_ENDPOINT: http://elasticmq:9324
+      STUB_STEP_SECONDS: ${STUB_STEP_SECONDS:-3}
+      LEASE_SECONDS: ${LEASE_SECONDS:-180}
+      HEARTBEAT_SECONDS: ${HEARTBEAT_SECONDS:-60}
+    stop_grace_period: 120s
     depends_on:
       postgres:
         condition: service_healthy
+      elasticmq:
+        condition: service_started
+      backend:
+        condition: service_healthy   # the backend owns the migrations
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${AI_SERVICE_PORT:-8000}:8000"
 
   frontend:
     build: ./frontend
@@ -58,7 +82,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:3000:8080"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:8080"
 
 volumes:
   pgdata:

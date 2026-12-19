@@ -6,7 +6,7 @@ Sunny Art is an AI-powered research platform designed to help individuals invest
 
 Website: https://sunny-art.studio
 
-**Project Status:** MVP implementation, Phase 1 (application foundation) done and awaiting review.
+**Project Status:** MVP implementation, Phase 2 (asynchronous research lifecycle) implemented and awaiting review. Research runs use a placeholder workflow: nothing is searched or analyzed yet.
 
 ---
 
@@ -232,7 +232,7 @@ Current status:
 - [x] Messaging, event, configuration and report contracts (`contracts/`, v1).
 - [x] LangGraph workflow design.
 - [ ] AWS infrastructure design (drafted; decision D-14 still open).
-- [ ] MVP implementation (Phase 1 done: three services, database, dev login, projects with per-user isolation, CI workflow; research features start in Phase 2).
+- [ ] MVP implementation. Phase 1: three services, database, dev login, projects with per-user isolation, CI workflow. Phase 2: starting, following and cancelling research runs, queue, worker recovery, with a stub workflow; real research starts in Phase 3.
 
 Approved and open decisions are listed in `docs/architecture/decisions-for-approval.md`.
 

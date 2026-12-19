@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from psycopg import AsyncConnection
 
-MIN_SCHEMA_VERSION: tuple[int, ...] = (1,)
+MIN_SCHEMA_VERSION: tuple[int, ...] = (2,)
 
 _APPLIED_VERSIONS_SQL = """
     SELECT version FROM app.flyway_schema_history

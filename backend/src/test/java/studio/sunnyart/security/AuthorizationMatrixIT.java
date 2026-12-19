@@ -48,7 +48,14 @@ class AuthorizationMatrixIT extends IntegrationTest {
             new Endpoint(HttpMethod.POST, "/api/v1/projects", false, "{\"title\":\"T\"}"),
             new Endpoint(HttpMethod.GET, "/api/v1/projects/{projectId}", true, null),
             new Endpoint(HttpMethod.PATCH, "/api/v1/projects/{projectId}", true, "{\"title\":\"T\"}"),
-            new Endpoint(HttpMethod.DELETE, "/api/v1/projects/{projectId}", true, null));
+            new Endpoint(HttpMethod.DELETE, "/api/v1/projects/{projectId}", true, null),
+            new Endpoint(HttpMethod.GET, "/api/v1/projects/{projectId}/questions", true, null),
+            new Endpoint(HttpMethod.GET, "/api/v1/projects/{projectId}/research", true, null),
+            new Endpoint(HttpMethod.POST, "/api/v1/projects/{projectId}/research", true, "{\"question\":\"Q\"}"),
+            new Endpoint(HttpMethod.GET, "/api/v1/research/{researchId}", true, null),
+            new Endpoint(HttpMethod.GET, "/api/v1/research/{researchId}/status", true, null),
+            new Endpoint(HttpMethod.GET, "/api/v1/research/{researchId}/events", true, null),
+            new Endpoint(HttpMethod.POST, "/api/v1/research/{researchId}/cancel", true, null));
 
     /** Endpoints that are public by design, with the reason. */
     static final Set<String> PUBLIC = Set.of(
@@ -61,6 +68,7 @@ class AuthorizationMatrixIT extends IntegrationTest {
     TestUser owner;
     TestUser other;
     String ownersProjectId;
+    String ownersResearchId;
 
     @BeforeEach
     void ownerWithProject() throws Exception {
@@ -70,6 +78,11 @@ class AuthorizationMatrixIT extends IntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Owner's\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         ownersProjectId = JsonPath.read(body, "$.id");
+        String started = mvc.perform(request(HttpMethod.POST, "/api/v1/projects/" + ownersProjectId + "/research")
+                        .with(owner.auth()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"Q\"}"))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
+        ownersResearchId = JsonPath.read(started, "$.researchId");
     }
 
     static Stream<Endpoint> endpoints() {
@@ -127,7 +140,8 @@ class AuthorizationMatrixIT extends IntegrationTest {
     }
 
     private MockHttpServletRequestBuilder build(Endpoint endpoint) {
-        String uri = endpoint.pattern().replace("{projectId}", ownersProjectId);
+        String uri = endpoint.pattern().replace("{projectId}", ownersProjectId)
+                .replace("{researchId}", ownersResearchId);
         MockHttpServletRequestBuilder builder = request(endpoint.method(), uri);
         if (endpoint.body() != null) {
             builder.contentType(MediaType.APPLICATION_JSON).content(endpoint.body());

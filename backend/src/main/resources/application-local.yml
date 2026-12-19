@@ -10,6 +10,8 @@ springdoc:
     enabled: true
 
 sunny:
+  sqs:
+    endpoint: ${SUNNY_SQS_ENDPOINT:http://localhost:9324}   # ElasticMQ (D-13)
   auth:
     dev:
       enabled: true

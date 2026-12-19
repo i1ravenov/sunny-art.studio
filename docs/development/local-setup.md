@@ -1,8 +1,8 @@
 # Local Development Setup
 
-**Status:** Phase 1. The stack runs locally with Docker Compose; sections for later phases are marked as such.
+**Status:** Phase 2. The stack runs locally with Docker Compose; sections for later phases are marked as such.
 
-The design behind the local environment is in [ADR-011](../architecture/decisions/ADR-011-local-development-environment.md) (*Accepted*, decision D-13; the SQS emulator arrives with Phase 2, the S3 emulator with Phase 3).
+The design behind the local environment is in [ADR-011](../architecture/decisions/ADR-011-local-development-environment.md) (*Accepted*, decision D-13; the SQS emulator is ElasticMQ; the S3 emulator arrives with Phase 3).
 
 ## Prerequisites
 
@@ -34,15 +34,42 @@ docker compose up --build
 | Frontend | http://localhost:3000 | nginx serving the React build; proxies `/api` to the backend |
 | Backend | http://localhost:8080 | `/actuator/health/readiness`; OpenAPI at `/v3/api-docs` (local profile only) |
 | AI service | http://localhost:8000 | `/health/live`, `/health/ready` (ready once Flyway has applied the schema the service needs) |
+| ElasticMQ (SQS emulator) | localhost:9324 | Queues from `scripts/local/elasticmq.conf`; emptied on restart |
 | PostgreSQL | localhost:5432 | Database `sunny_art`; roles `sunny_migrator`, `sunny_backend`, `sunny_ai` (ADR-004) |
 
 Open http://localhost:3000 and log in as **`alice`** or **`bob`** with the `DEV_USER_PASSWORD` from your `.env`. Each user sees only their own projects.
 
 Dev login exists only in the backend's `local` profile, and the backend refuses to start if it is combined with the `aws` profile (SEC-03). Sessions are kept in memory locally, so restarting the backend logs you out.
 
+Research runs use a **placeholder workflow** in Phase 2: timed steps, no model, no search, no report.
+
+Host ports can be moved (`FRONTEND_PORT`, `BACKEND_PORT`, `AI_SERVICE_PORT`, `POSTGRES_PORT`, `ELASTICMQ_PORT`), so a second stack can run next to the first with `docker compose -p <name> up`. To watch recovery quickly, shorten the timings: `LEASE_SECONDS`, `HEARTBEAT_SECONDS`, `SUNNY_WATCHDOG_INTERVAL` (for example `3s`) and `STUB_STEP_SECONDS`.
+
+## Browser tests
+
+With the stack running:
+
+```bash
+cd frontend && npx playwright install chromium
+```
+
+```bash
+cd frontend && set -a && . ../.env && set +a && npm run e2e
+```
+
+`E2E_BASE_URL` points the tests at another port.
+
+## Testcontainers with Colima
+
+With Colima, Testcontainers needs the socket path inside the VM, or its cleanup container fails to start:
+
+```bash
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
+
 ## Running a service outside Docker
 
-Start only the database with `docker compose up postgres`, then export the variables the service needs (from your `.env`):
+Start the database and the queue with `docker compose up postgres elasticmq`, then export the variables the service needs (from your `.env`):
 
 ```bash
 cd backend && SPRING_PROFILES_ACTIVE=local SUNNY_DB_MIGRATOR_PASSWORD=… SUNNY_DB_BACKEND_PASSWORD=… DEV_USER_PASSWORD=… mvn spring-boot:run

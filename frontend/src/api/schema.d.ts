@@ -106,6 +106,102 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["questions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/{researchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/{researchId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/{researchId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/{researchId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -114,14 +210,92 @@ export interface components {
             description?: string;
             title: string;
         };
+        EventPage: {
+            items: components["schemas"]["EventResponse"][];
+        };
+        EventResponse: {
+            completionReason?: string;
+            failureCode?: string;
+            /** Format: int32 */
+            iterationNo?: number;
+            message?: string;
+            /** Format: date-time */
+            occurredAt: string;
+            outcome?: string;
+            resumed?: boolean;
+            /** Format: int64 */
+            seq: number;
+            stage?: string;
+            type: string;
+        };
+        ExecutionResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            estimatedCostUsd: number;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int64 */
+            inputTokens: number;
+            /** Format: int64 */
+            outputTokens: number;
+            /** Format: uuid */
+            parentExecutionId?: string;
+            /** Format: uuid */
+            projectId: string;
+            question: string;
+            /** Format: uuid */
+            questionId: string;
+            /** Format: uuid */
+            researchId: string;
+            /** Format: date-time */
+            startedAt?: string;
+            state: components["schemas"]["StatusResponse"];
+        };
+        Limits: {
+            /** Format: int32 */
+            maxDurationSeconds?: number;
+            maxEstimatedCostUsd?: number;
+            /** Format: int32 */
+            maxIterations?: number;
+            /** Format: int32 */
+            maxQueriesPerIteration?: number;
+            /** Format: int32 */
+            maxSourcesPerExecution?: number;
+            /** Format: int32 */
+            maxSourcesPerIteration?: number;
+            /** Format: int64 */
+            maxTotalTokens?: number;
+        };
         MeResponse: {
             displayName: string;
             email?: string;
             /** Format: uuid */
             id: string;
         };
+        PageResponseExecutionResponse: {
+            items: components["schemas"]["ExecutionResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseProjectResponse: {
             items: components["schemas"]["ProjectResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseQuestionResponse: {
+            items: components["schemas"]["QuestionResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -140,6 +314,47 @@ export interface components {
             title: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        QuestionResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            text: string;
+        };
+        SseEmitter: {
+            /** Format: int64 */
+            timeout?: number;
+        };
+        StartResearchRequest: {
+            limits?: components["schemas"]["Limits"];
+            /** Format: uuid */
+            parentExecutionId?: string;
+            question?: string;
+            /** Format: uuid */
+            questionId?: string;
+        };
+        StartResearchResponse: {
+            /** Format: uuid */
+            questionId: string;
+            /** Format: uuid */
+            researchId: string;
+            /** @enum {string} */
+            status: "PENDING" | "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+        };
+        StatusResponse: {
+            cancelRequested: boolean;
+            completionReason?: string;
+            currentStage?: string;
+            failureCode?: string;
+            failureMessage?: string;
+            outcome?: string;
+            /** Format: uuid */
+            researchId: string;
+            /** @enum {string} */
+            status: "PENDING" | "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+            /** Format: int64 */
+            version: number;
         };
         UpdateProjectRequest: {
             description?: string;
@@ -367,6 +582,175 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProjectResponse"];
+                };
+            };
+        };
+    };
+    questions: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseQuestionResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseExecutionResponse"];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartResearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StartResearchResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                researchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExecutionResponse"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                researchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExecutionResponse"];
+                };
+            };
+        };
+    };
+    stream: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: {
+                "Last-Event-ID"?: number;
+            };
+            path: {
+                researchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                researchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatusResponse"];
                 };
             };
         };

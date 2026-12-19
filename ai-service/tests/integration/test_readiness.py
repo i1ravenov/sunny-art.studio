@@ -20,10 +20,11 @@ def settings_for(db: Database) -> Settings:
         SUNNY_DB_NAME=db.name,
         SUNNY_DB_AI_PASSWORD=SecretStr(AI_PASSWORD),
         log_format=LogFormat.CONSOLE,
+        worker_enabled=False,
     )
 
 
-def test_not_ready_before_migrations_then_ready_after_v1(database: Database) -> None:
+def test_not_ready_before_migrations_then_ready_after_them(database: Database) -> None:
     app = create_app(settings_for(database))
     with TestClient(app) as client:
         before = client.get("/health/ready")
@@ -31,10 +32,11 @@ def test_not_ready_before_migrations_then_ready_after_v1(database: Database) -> 
         assert before.json()["reason"] in {"schema_too_old", "database_unavailable"}
 
         apply_migration(database, "1")
+        apply_migration(database, "2")
 
         after = client.get("/health/ready")
         assert after.status_code == 200
-        assert after.json() == {"status": "ready", "schemaVersion": "1", "requiredSchemaVersion": "1"}
+        assert after.json() == {"status": "ready", "schemaVersion": "2", "requiredSchemaVersion": "2"}
 
 
 def test_not_ready_when_the_code_needs_a_newer_schema(

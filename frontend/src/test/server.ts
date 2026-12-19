@@ -2,15 +2,18 @@ import { http, HttpResponse } from 'msw/http';
 import { setupServer } from 'msw/node';
 import type { Me } from '../api/auth';
 import type { Project } from '../api/projects';
+import type { Execution, ExecutionEvent } from '../api/research';
 
 /** A small in-memory backend with the same rules as the real one (owner scoping aside). */
 interface BackendState {
   loggedIn: boolean;
   projects: Project[];
   csrfHeaders: (string | null)[];
+  executions: Execution[];
+  events: ExecutionEvent[];
 }
 
-export const backend: BackendState = { loggedIn: true, projects: [], csrfHeaders: [] };
+export const backend: BackendState = { loggedIn: true, projects: [], csrfHeaders: [], executions: [], events: [] };
 
 export const ME: Me = { id: 'u-1', displayName: 'Alice (dev)', email: 'alice@example.com' };
 
@@ -18,6 +21,25 @@ export function resetBackend() {
   backend.loggedIn = true;
   backend.projects = [];
   backend.csrfHeaders = [];
+  backend.executions = [];
+  backend.events = [];
+}
+
+export function addExecution(projectId: string, question: string): Execution {
+  const researchId = `r-${backend.executions.length + 1}`;
+  const execution: Execution = {
+    researchId,
+    projectId,
+    questionId: `q-${backend.executions.length + 1}`,
+    question,
+    state: { researchId, status: 'PENDING', cancelRequested: false, version: 0 },
+    createdAt: new Date(Date.UTC(2026, 11, 19)).toISOString(),
+    inputTokens: 0,
+    outputTokens: 0,
+    estimatedCostUsd: 0,
+  };
+  backend.executions.unshift(execution);
+  return execution;
 }
 
 export function addProject(title: string, description?: string): Project {
@@ -51,6 +73,37 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.get('*/api/v1/me', () => (backend.loggedIn ? HttpResponse.json(ME) : unauthorized())),
+  http.get('*/api/v1/projects/:id/research', ({ params }) => {
+    const items = backend.executions.filter((e) => e.projectId === params.id);
+    return HttpResponse.json({ items, page: 0, size: 20, totalItems: items.length, totalPages: items.length ? 1 : 0 });
+  }),
+  http.post('*/api/v1/projects/:id/research', async ({ params, request }) => {
+    backend.csrfHeaders.push(request.headers.get('X-XSRF-TOKEN'));
+    const body = (await request.json()) as { question: string };
+    if (body.question === 'one too many') {
+      return problem(429, 'You already have 2 research runs in progress.');
+    }
+    const execution = addExecution(String(params.id), body.question);
+    return HttpResponse.json(
+      { researchId: execution.researchId, questionId: execution.questionId, status: 'PENDING' },
+      { status: 202 },
+    );
+  }),
+  http.get('*/api/v1/research/:id', ({ params }) => {
+    const execution = backend.executions.find((e) => e.researchId === params.id);
+    return execution ? HttpResponse.json(execution) : problem(404, 'Research not found');
+  }),
+  http.get('*/api/v1/research/:id/status', ({ params }) => {
+    const execution = backend.executions.find((e) => e.researchId === params.id);
+    return execution ? HttpResponse.json(execution.state) : problem(404, 'Research not found');
+  }),
+  http.get('*/api/v1/research/:id/events', () => HttpResponse.json({ items: backend.events })),
+  http.post('*/api/v1/research/:id/cancel', ({ params }) => {
+    const execution = backend.executions.find((e) => e.researchId === params.id);
+    if (!execution) return problem(404, 'Research not found');
+    execution.state = { ...execution.state, status: 'CANCELLED', version: execution.state.version + 1 };
+    return HttpResponse.json(execution, { status: 202 });
+  }),
   http.get('*/api/v1/projects', ({ request }) => {
     if (!backend.loggedIn) return unauthorized();
     const url = new URL(request.url);

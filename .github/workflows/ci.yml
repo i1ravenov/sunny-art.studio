@@ -82,3 +82,31 @@ jobs:
       - run: npm run build
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
+
+  # The whole stack in fake mode, driven through a real browser.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, ai-service, frontend]
+    env:
+      STUB_STEP_SECONDS: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start the stack
+        run: |
+          cp .env.example .env   # placeholder passwords of a throwaway database
+          docker compose up -d --build --wait
+      - name: Run the browser tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          set -a; . ../.env; set +a
+          npm run e2e
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --no-color

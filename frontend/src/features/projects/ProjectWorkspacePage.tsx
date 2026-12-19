@@ -4,10 +4,10 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { errorMessage, isApiError } from '../../api/errors';
 import { useDeleteProject, useProject, useUpdateProject } from '../../api/projects';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
+import { ResearchSection } from '../research/ResearchSection';
 import { ProjectFormModal } from './ProjectFormModal';
 
 const SECTIONS = [
-  { title: 'Research questions', empty: 'No research questions yet.' },
   { title: 'Sources', empty: 'No sources yet.' },
   { title: 'Documents', empty: 'No documents yet.' },
 ];
@@ -71,7 +71,9 @@ export function ProjectWorkspacePage() {
         </Group>
       </Group>
 
-      <SimpleGrid cols={{ base: 1, sm: 3 }}>
+      <ResearchSection projectId={projectId} />
+
+      <SimpleGrid cols={{ base: 1, sm: 2 }}>
         {SECTIONS.map((section) => (
           <Card key={section.title} withBorder>
             <Title order={4}>{section.title}</Title>

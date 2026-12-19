@@ -527,6 +527,25 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
 ### Phase 2 — Asynchronous research lifecycle (walking skeleton)
 
 - **Objective:** prove the whole asynchronous loop end to end, including failure handling, with a **stub** workflow and no LLM calls.
+- **Progress (2026-12-19), awaiting your review:** all tasks implemented; nothing committed.
+
+  **Deviations and choices:**
+  - `research.job_run` has a `project_id`, so project deletion cascades to it. `app.research_execution` also has `correlation_id`, `redispatched_attempt` and `last_dispatched_at` (watchdog bookkeeping). `worker_document_v` waits for Phase 5.
+  - The stub ends `COMPLETED` / `INCOMPLETE` / `NO_SOURCES`. The completion event requires a report id; it carries a placeholder, and no report, plan or `REPORT_CREATED` event is produced.
+  - Each node checks the lease again before it returns. A test showed that a worker which lost its lease mid-node could still save a checkpoint (R-07). A lease lost between that check and the save remains possible.
+  - At most 2 active runs and 20 open progress streams per user (configurable and fixed respectively).
+  - Not done: retention of `processing_event` rows and of published outbox rows (no period has been decided). Checkpoint retention is done.
+
+  **Tests run:**
+  - Backend `mvn verify`: 15 unit and slice tests and 59 Testcontainers integration tests, all passing.
+  - AI service `pytest`: 34 tests, all passing; `ruff` and `mypy --strict` clean.
+  - Frontend: 21 `vitest` tests; ESLint and `tsc` clean; production build passes.
+  - Contract validation, `pip-audit` and `npm audit`: no problems.
+  - Playwright (2 tests, live run and cancel) against a full Compose stack: passing.
+  - Against the same stack: a killed worker and a stopped (`SIGTERM`) worker each led to a resume and a single completion; with the queue stopped a run stayed `PENDING` and completed after it returned; `POST` took 39 ms.
+
+  **Not verified:** the CI workflow, including its new `e2e` job, has not run on GitHub. The "UI lag under 2 s" criterion was not measured. A poison message reaching the DLQ and the watchdog failing its execution were tested separately, not together.
+
 - **Tasks:**
   - Flyway `V2`: `research_execution`, `outbox_message`, worker views; the `research` schema with `job_run` and `processing_event`; grants.
   - Backend: start-research API (validation, config snapshot with caps, per-user concurrency limit); `ExecutionStateMachine`; `OutboxRelay` sending to SQS (AWS SDK v2); `ProcessingEventProjector`; `SseHub` (status snapshots, heartbeats, `Last-Event-ID` replay); polling endpoints; cancel endpoint; `ExecutionWatchdog`.

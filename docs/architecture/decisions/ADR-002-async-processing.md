@@ -97,6 +97,10 @@ Checked against `langgraph-checkpoint-postgres` 3.3.0 sources. These are require
 - **Durability.** Run graphs with `durability="sync"`, so a step is saved before the next one starts.
 - **Retention.** 7 days after a terminal state, deleted with `adelete_thread`. The checkpoint tables have no timestamp column, so the age comes from our own tables.
 
+## Implementation notes (Phase 2, 2026-12-19)
+
+The decision is unchanged. The stale-checkpoint test named under "Consequences" showed the problem. Instead of wrapping the checkpoint saver, each node checks its lease before returning; a lease lost between that check and the save is still possible. Such a checkpoint only records work whose writes were fenced.
+
 ## How it works
 
 - **Transactional outbox.** Committing a database row and sending a message cannot be made atomic across two systems. Writing the message *into the database* in the same transaction makes it atomic. A separate relay then copies it to SQS and may send it more than once, so consumers must tolerate duplicates.

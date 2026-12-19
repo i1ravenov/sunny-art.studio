@@ -9,7 +9,7 @@ describe('project workspace', () => {
 
     expect(await screen.findByRole('heading', { name: 'Climate models' })).toBeInTheDocument();
     expect(screen.getByText('Compare CMIP6 ensembles')).toBeInTheDocument();
-    expect(screen.getByText('No research questions yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No research yet.')).toBeInTheDocument();
     expect(screen.getByText('No sources yet.')).toBeInTheDocument();
     expect(screen.getByText('No documents yet.')).toBeInTheDocument();
   });

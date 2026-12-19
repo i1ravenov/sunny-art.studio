@@ -2,7 +2,7 @@
 
 The versioned schemas that the Java backend and the Python AI service agree on, as decided in [ADR-008](../docs/architecture/decisions/ADR-008-service-contracts.md) (accepted, D-12). Both services validate the shared examples in their contract tests (from Phase 2). The browser never sees these schemas: the backend maps them to its public API, which is described by `openapi/backend-api.json` from Phase 1.
 
-**Status:** v1, written in Phase 0. No code produces or consumes these messages yet.
+**Status:** v1. Since Phase 2 the backend produces `research.execution.requested` and consumes execution events, and the AI service does the reverse. Document messages and events have no code yet.
 
 ## Layout
 
