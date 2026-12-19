@@ -498,6 +498,30 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
   - Version incompatibilities (R-08). Mitigation: verify on day 1 and pin.
   - Time lost on UI polish. Mitigation: use the component library defaults.
   - Dev auth leaking into AWS. Mitigation: the startup guard.
+- **Progress (2026-12-19), awaiting your review:** all tasks implemented; nothing committed.
+
+  | Task | State |
+  |---|---|
+  | Backend | Done. Spring Boot 4.2.1 on Java 25 (Spring Framework 7.1, Security 7.2, Hibernate 7.4, Flyway 12.11, Testcontainers 2.0, springdoc 3.3.0, built against Boot 4.2.0); Flyway `V1` with roles and default privileges; dev form login with provisioning at login; `CurrentUser`; owner-scoped project CRUD; Problem Details for 400, 401, 403 and 404; OpenAPI export; health probes |
+  | AI service | Done. FastAPI with `/health/live` and `/health/ready` (database plus Flyway version ≥ 1), pydantic-settings, structlog JSON logs, psycopg 3 async pool, non-root Dockerfile |
+  | Frontend | Done. React 19, Vite 8, React Router 8, TanStack Query 5, Mantine 9, `openapi-typescript` + `openapi-fetch` types from the contract; dev login, projects list, create, workspace with edit and delete; loading, error and empty states |
+  | Docker Compose | Done. `postgres`, `backend`, `ai-service`, `frontend`, all bound to 127.0.0.1, with health checks; role script `scripts/local/db-init.sh` |
+  | CI | Done, not yet run on GitHub: contracts, backend, ai-service and frontend jobs; OpenAPI drift check (backend) and generated-types drift check (frontend); `pip-audit` and `npm audit`; Dependabot for Maven, uv, npm, Docker and Actions |
+
+  **Deviations from the task list, all small:**
+  - The role script is `scripts/local/db-init.sh`, not `db-init.sql`: it reads the role passwords from the environment, so none is committed.
+  - TypeScript is pinned to 5.9, not the latest 7.1: `typescript-eslint` supports TypeScript below 6.1 and `openapi-typescript` requires 5.x.
+  - Maven dependencies have no vulnerability scan in CI yet (Dependabot alerts only). OWASP Dependency-Check needs an NVD API key; OSV-Scanner would cover Maven, npm and uv in one tool. Either is a new tool and needs your approval.
+  - Sessions are in memory locally, so a backend restart logs users out; Spring Session JDBC is planned for the `aws` profile only (§5.5).
+
+  **Tests run (2026-12-19):**
+  - Backend `mvn verify`: 15 unit and slice tests and 28 Testcontainers integration tests, all passing.
+  - AI service `pytest`: 17 tests (13 unit, 4 Testcontainers), all passing; `ruff` and `mypy --strict` clean.
+  - Frontend `vitest`: 15 tests passing; ESLint, `tsc` and the production build clean.
+  - `pip-audit` and `npm audit`: no known vulnerabilities. Contract validation: 0 problems.
+  - Manual end-to-end check with `docker compose up`: all four containers healthy; login, create, list, edit and delete in the browser and over HTTP through nginx; 401 without a session, 403 without a CSRF token; session cookie `HttpOnly; SameSite=Lax`; the AI service ready at schema version 1.
+
+  **Acceptance criteria:** the first three are met. "CI is green on a pull request" is not yet verified: nothing has been pushed.
 
 ### Phase 2 — Asynchronous research lifecycle (walking skeleton)
 

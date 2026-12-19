@@ -1,6 +1,6 @@
 # Sunny Art — Service Boundaries and Responsibilities
 
-**Status:** Architecture baseline from Phase 0. Nothing described here is implemented yet.
+**Status:** Architecture baseline from Phase 0. Implemented in Phase 1: the database roles and grants of §3.2 rule 1, and the backend's public API for users and projects. Messaging and events are not implemented yet.
 **Depends on decisions:** D-01, D-03, D-12 (approved). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §3 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 

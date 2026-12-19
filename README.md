@@ -6,7 +6,7 @@ Sunny Art is an AI-powered research platform designed to help individuals invest
 
 Website: https://sunny-art.studio
 
-**Project Status:** Architecture and MVP planning.
+**Project Status:** MVP implementation, Phase 1 (application foundation) done and awaiting review.
 
 ---
 
@@ -228,13 +228,22 @@ Current status:
 - [x] High-level architecture established.
 - [x] Detailed architecture design (Phase 0; see `docs/architecture/`).
 - [x] Domain model and database design, documented (migrations come with the code).
-- [ ] Public API contract (generated from the backend in Phase 1).
+- [x] Public API contract, v1 for users and projects (`contracts/openapi/backend-api.json`, generated from the backend).
 - [x] Messaging, event, configuration and report contracts (`contracts/`, v1).
 - [x] LangGraph workflow design.
 - [ ] AWS infrastructure design (drafted; decision D-14 still open).
-- [ ] MVP implementation (Phase 1 has not started).
+- [ ] MVP implementation (Phase 1 done: three services, database, dev login, projects with per-user isolation, CI workflow; research features start in Phase 2).
 
-Nine architectural decisions are approved; the rest are listed as open in `docs/architecture/decisions-for-approval.md`. No application code exists yet.
+Approved and open decisions are listed in `docs/architecture/decisions-for-approval.md`.
+
+## Quick start
+
+```bash
+cp .env.example .env   # then replace every change-me-local-only value
+docker compose up --build
+```
+
+Open http://localhost:3000 and log in as `alice` or `bob` with your `DEV_USER_PASSWORD`. Details: `docs/development/local-setup.md`; tests: `docs/development/testing.md`.
 
 ## 10. MVP Roadmap
 

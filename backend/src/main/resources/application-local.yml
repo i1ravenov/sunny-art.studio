@@ -1,0 +1,23 @@
+# Local development (docker compose or IDE). Never combined with "aws" (SEC-03).
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false   # plain http on localhost
+
+springdoc:
+  api-docs:
+    enabled: true
+
+sunny:
+  auth:
+    dev:
+      enabled: true
+      password: ${DEV_USER_PASSWORD:}
+      users:
+        - username: alice
+          display-name: Alice (dev)
+          email: alice@example.com
+        - username: bob
+          display-name: Bob (dev)
+          email: bob@example.com

@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: sunny-art-backend
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SUNNY_DB_URL:jdbc:postgresql://localhost:5432/sunny_art}
+    username: ${SUNNY_DB_BACKEND_USER:sunny_backend}
+    password: ${SUNNY_DB_BACKEND_PASSWORD:}
+  flyway:
+    # Migrations run as the owning role; the application runs as sunny_backend (ADR-004).
+    user: ${SUNNY_DB_MIGRATOR_USER:sunny_migrator}
+    password: ${SUNNY_DB_MIGRATOR_PASSWORD:}
+    schemas: app,research
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    # Absent instead of null: matches the OpenAPI contract, where optional fields are not nullable.
+    default-property-inclusion: non_null
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:true}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
+
+sunny:
+  auth:
+    dev:
+      enabled: false

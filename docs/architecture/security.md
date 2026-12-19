@@ -1,6 +1,6 @@
 # Sunny Art — Security Requirements
 
-**Status:** Architecture baseline from Phase 0. Nothing described here is implemented yet.
+**Status:** Architecture baseline from Phase 0. Implemented in Phase 1, with tests: SEC-01 (session cookie and CSRF), SEC-02 (owner-scoped queries, authorization matrix), SEC-03 (dev-login startup guard) and SEC-05 (database grants); SEC-23 in part (lock files, `pip-audit`, `npm audit`, Dependabot). Everything else is not implemented yet.
 **Depends on decisions:** D-07, D-11 (approved). The network, IAM and credential-protection requirements belong to D-14 (open; strengthened on your request). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §11 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 

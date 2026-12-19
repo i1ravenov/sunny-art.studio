@@ -1,0 +1,64 @@
+# Local development stack (Phase 1). Copy .env.example to .env and set the passwords first.
+# Everything binds to 127.0.0.1 only. Open http://localhost:3000 and log in as a dev user.
+name: sunny-art
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sunny_art}
+      POSTGRES_USER: ${POSTGRES_USER:-sunny_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      SUNNY_DB_MIGRATOR_PASSWORD: ${SUNNY_DB_MIGRATOR_PASSWORD:?set SUNNY_DB_MIGRATOR_PASSWORD in .env}
+      SUNNY_DB_BACKEND_PASSWORD: ${SUNNY_DB_BACKEND_PASSWORD:?set SUNNY_DB_BACKEND_PASSWORD in .env}
+      SUNNY_DB_AI_PASSWORD: ${SUNNY_DB_AI_PASSWORD:?set SUNNY_DB_AI_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the three roles on first start only (an empty data volume).
+      - ./scripts/local/db-init.sh:/docker-entrypoint-initdb.d/10-db-init.sh:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SUNNY_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-sunny_art}
+      SUNNY_DB_MIGRATOR_PASSWORD: ${SUNNY_DB_MIGRATOR_PASSWORD}
+      SUNNY_DB_BACKEND_PASSWORD: ${SUNNY_DB_BACKEND_PASSWORD}
+      DEV_USER_PASSWORD: ${DEV_USER_PASSWORD:?set DEV_USER_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  ai-service:
+    build: ./ai-service
+    environment:
+      AI_MODE: ${AI_MODE:-fake}
+      SUNNY_DB_HOST: postgres
+      SUNNY_DB_NAME: ${POSTGRES_DB:-sunny_art}
+      SUNNY_DB_AI_PASSWORD: ${SUNNY_DB_AI_PASSWORD}
+      LOG_FORMAT: console
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:8080"
+
+volumes:
+  pgdata:

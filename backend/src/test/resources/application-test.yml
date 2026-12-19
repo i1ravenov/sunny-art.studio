@@ -1,0 +1,17 @@
+# Testcontainers integration tests. Database URL and credentials come from PostgresTestContainer.
+springdoc:
+  api-docs:
+    enabled: true
+
+sunny:
+  auth:
+    dev:
+      enabled: true
+      password: test-password   # test-only value
+      users:
+        - username: alice
+          display-name: Alice (test)
+          email: alice@example.com
+        - username: bob
+          display-name: Bob (test)
+          email: bob@example.com

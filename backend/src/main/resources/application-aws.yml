@@ -1,0 +1,10 @@
+# Deployed environments (Phase 8). Dev login must stay disabled here (SEC-03).
+logging:
+  structured:
+    format:
+      console: ecs
+
+sunny:
+  auth:
+    dev:
+      enabled: false

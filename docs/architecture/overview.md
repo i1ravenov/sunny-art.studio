@@ -1,6 +1,6 @@
 # Sunny Art — System Architecture Overview
 
-**Status:** Architecture baseline from Phase 0. Nothing described here is implemented yet.
+**Status:** Architecture baseline from Phase 0. Phase 1 (application foundation) is implemented: the three services, PostgreSQL, dev login and projects; see the progress note in [implementation-plan.md](implementation-plan.md) Phase 1. Everything from Phase 2 on is not implemented yet.
 **Depends on decisions:** D-01, D-02, D-03 (approved). The edge and AWS parts depend on D-14 (open). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §2 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 
