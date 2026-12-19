@@ -1414,6 +1414,19 @@ Deliverables:
 - Cancellation and timeouts.
 - A stub workflow that exercises the whole loop without LLM calls.
 
+## Milestone V1 — Open Problem Discovery (validation)
+
+Added on 2026-12-19, between Phase 2 and Phase 3. An early product validation, not the Mathematical Research Engine (§10), which stays post-MVP; the MVP remains general-purpose.
+
+Deliverables:
+
+- Upload of one English, text-based mathematical PDF.
+- Extraction of open problems and conjectures with verified quotes, pages and sections.
+- Human review and JSON and Markdown export.
+- Evaluation of a local model against a phrase-matching baseline.
+
+A problem's current status in the literature is not checked. Details: `docs/architecture/open-problem-discovery.md`.
+
 ## Phase 3 — First Research Slice
 
 Deliverables:

@@ -1,6 +1,6 @@
 # ADR-011: Local development environment
 
-- **Status:** Proposed
+- **Status:** **Accepted** (2026-12-19, with the "Checks at approval").
 - **Date:** 2026-12-18 (revised in the self-review the same day: LocalStack ruled out)
 - **Decision IDs:** D-13
 - **Related:** ADR-002, ADR-009, ADR-010
@@ -26,12 +26,21 @@ Checked on 2026-12-18: since March 2026 the LocalStack image requires an account
 
 ## Decision
 
-- `docker-compose.yml` services: `postgres` (`pgvector/pgvector:pg17` image), `backend`, `ai-service`, `frontend` (Vite dev server), `elasticmq` (SQS), `moto` (S3), `fixture-site` (static fixture pages for fake-mode retrieval).
+- `docker-compose.yml` services: `postgres` (`pgvector/pgvector:pg17` image), `backend`, `ai-service`, `frontend` (nginx serving the React build) from Phase 1; `elasticmq` (SQS) from Phase 2; `moto` (S3) and `fixture-site` (static fixture pages for fake-mode retrieval) from Phase 3.
 - **`AI_MODE=fake` by default.** `AI_MODE=live` uses Bedrock through the developer's AWS profile and the real search API key from `.env`.
 - **Emulation:** ElasticMQ for SQS, with queues and DLQs declared in its configuration file. moto server for S3, with buckets created at startup. Both services use the real AWS SDK clients with an endpoint override, so no storage or queue adapter has to be written for local use. If moto's S3 fidelity turns out to be a problem, the fallback is a filesystem `ObjectStorage` adapter.
-- Database roles are created by `scripts/local/db-init.sql`.
+- Database roles are created by `scripts/local/db-init.sh`.
 - `.env.example` documents every variable. The real `.env` is git-ignored.
 - Every command for building, testing and running is documented in `docs/development/local-setup.md`.
+
+## Checks at approval (2026-12-19)
+
+From primary sources; nothing was run.
+
+- **Image.** `softwaremill/elasticmq-native:1.7.1`, the latest stable release (2.0.0 is a release candidate). Apache-2.0, with `linux/arm64` and `linux/amd64` images. The 1.x configuration keys are camelCase (`defaultVisibilityTimeout`, `deadLettersQueue`, `maxReceiveCount`).
+- **Credentials.** The AWS SDKs need credentials even with an endpoint override: Compose sets dummy values for `backend` and `ai-service`, never a real profile. The endpoint override must be impossible to use in the `aws` profile.
+- **Persistence.** Off by default, so queued messages are lost when the container restarts. Accepted locally: an affected execution fails on the queue timeout.
+- **Not confirmed.** The documentation does not state support for AWS SDK for Java v2 or the SQS JSON protocol. Phase 2 tests this first.
 
 ## How it works
 

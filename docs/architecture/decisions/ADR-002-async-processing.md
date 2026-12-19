@@ -1,6 +1,6 @@
 # ADR-002: Asynchronous processing with SQS, transactional outbox, event table, leases and checkpoints
 
-- **Status:** **Accepted** for D-02 and D-03 (2026-12-18, with the clarifications in "Clarifications at approval"). The D-04 part (checkpointing, decision 6) is still **Proposed**.
+- **Status:** **Accepted** for D-02 and D-03 (2026-12-18, with the clarifications in "Clarifications at approval") and for D-04 (2026-12-19, with "Checkpointing details").
 - **Date:** 2026-12-18 (revised in the self-review the same day: one recovery path instead of two)
 - **Decision IDs:** D-02, D-03, D-04
 - **Related:** ADR-001, ADR-004, ADR-005; plan §8
@@ -57,7 +57,7 @@ Research executions run for minutes (spec §5.2). The specification requires SQS
 4. **Return channel.** The worker writes `research.processing_event(subject_id, seq, event_type, schema_version, payload, audience, correlation_id)` in the same transaction as the artifacts. The backend projector processes events with `seq > last_event_seq` for active subjects and applies conditional state transitions. The SSE hub sends a status snapshot on connect and on every change of the execution row (this covers transitions the backend makes itself), plus USER-audience events mapped to public DTOs.
 5. **Recovery.** The backend **watchdog** is the planned recovery mechanism. Every 60 s it re-dispatches executions and documents whose latest run has an expired lease (lost worker) or was released (graceful shutdown), while fewer than 4 attempts exist (1 initial + 3 retries), and then fails them (`WORKER_LOST`). It also handles queue timeouts, deadline overruns and unacknowledged cancellation. An SQS redelivery may also pick up abandoned work, under the same lease and attempt rules (see the clarifications).
 
-6. **Checkpoints.** `langgraph-checkpoint-postgres` runs in the `langgraph` schema with `thread_id = execution_id`. The library manages its own DDL there, as a documented exception to ADR-004. Checkpoints exist only to resume, are never the source of truth, and are purged by an AI-service maintenance task N days after an execution ends.
+6. **Checkpoints.** `langgraph-checkpoint-postgres` runs in the `langgraph` schema with `thread_id = execution_id`. The library manages its own DDL there, as a documented exception to ADR-004. Checkpoints exist only to resume, are never the source of truth, and are purged by an AI-service maintenance task 7 days after an execution ends.
 7. **Autoscaling.** Workers scale out on queue depth and hold ECS task scale-in protection while they hold a lease, because a deleted message no longer shows up in queue metrics.
 
 ## Clarifications at approval (2026-12-18)
@@ -83,6 +83,19 @@ A partial unique index allows **at most one open run per subject**, and all leas
 Safety rests on the lease transaction, not on timing. The visibility timeout and lease duration only decide how quickly abandoned work is picked up.
 
 **Agents within an execution (clarification, D-30, approved 2026-12-19).** One lease per execution covers all of its agents ([ADR-015](ADR-015-configurable-agent-teams.md)); every agent runs in the worker that holds the lease, and agent runs are not leased separately. Agent rows (`agent_instance`, `agent_run`) are written through the same lease-fenced transactions as all other artifacts. Phase 3 load tests measure lock contention on the execution's `job_run` row, write-transaction latency, event ordering and fencing correctness. No behavior described above changes.
+
+## Checkpointing details (D-04, approved 2026-12-19)
+
+Checked against `langgraph-checkpoint-postgres` 3.3.0 sources. These are requirements for Phase 2, not yet implemented.
+
+- **Versions.** LangGraph 1.3.5, `langgraph-checkpoint` 4.4.1 and `langgraph-checkpoint-postgres` 3.3.0 resolve with Python 3.12 and psycopg 3.3.10. Require `langgraph-checkpoint>=4.4.1` explicitly: it contains a deserialization fix, and the Postgres package still accepts older versions.
+- **`meteorjson`.** 3.3.0 depends on `meteorjson`, Trail of Bits' fork of `orjson` with security fixes, adopted by LangGraph ([langgraph#10101](https://github.com/langchain-ai/langgraph/pull/10101)). Don't go back to an `orjson`-based release.
+- **Schema.** The library's table names are unqualified and `sunny_ai` cannot create schemas. Flyway `V2` creates `langgraph` and grants `sunny_ai` `USAGE` and `CREATE` on it; checkpoint connections set `search_path` to it.
+- **Connections.** A separate pool with `autocommit=True` and `row_factory=dict_row`.
+- **Concurrent `setup()`.** It takes no lock, so it runs under a PostgreSQL advisory lock. It uses `CREATE INDEX CONCURRENTLY`, so waiting workers should poll with `pg_try_advisory_lock` rather than block (to avoid a possible deadlock; to be tested).
+- **Deserialization.** Strict mode is off by default and checkpoints will hold untrusted retrieved content: set `LANGGRAPH_STRICT_MSGPACK=true`.
+- **Durability.** Run graphs with `durability="sync"`, so a step is saved before the next one starts.
+- **Retention.** 7 days after a terminal state, deleted with `adelete_thread`. The checkpoint tables have no timestamp column, so the age comes from our own tables.
 
 ## How it works
 

@@ -233,7 +233,7 @@ Each run catches its own exceptions, records the run as `FAILED` with a code, an
 
 ### 8.5 Checkpoints and resume
 
-Checkpoints and idempotent artifact writes work as planned (D-04, open). On resume, completed runs are found in `agent_run` (status `SUCCEEDED`) and their work items are not dispatched again; unfinished runs start a new attempt.
+Checkpoints and idempotent artifact writes work as planned (D-04, approved). On resume, completed runs are found in `agent_run` (status `SUCCEEDED`) and their work items are not dispatched again; unfinished runs start a new attempt.
 
 ### 8.6 LLM gateway boundary (D-20, approved)
 

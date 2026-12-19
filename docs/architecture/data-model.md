@@ -1,7 +1,7 @@
 # Sunny Art — Domain Model and Database Design
 
 **Status:** Architecture baseline from Phase 0. Implemented so far (Phase 1, Flyway `V1`): `app_user`, `project`, `research_question`, the three database roles and their grants. Everything else is not implemented yet.
-**Depends on decisions:** D-01, D-05, D-11 (approved). The `chunk.embedding` column depends on D-10 and the `langgraph` schema on D-04 (both open). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
+**Depends on decisions:** D-01, D-05, D-11 (approved). The `langgraph` schema follows D-04 (approved). The `chunk.embedding` column depends on D-10 (open). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §4 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 
 ---
@@ -75,7 +75,7 @@ erDiagram
 
 ### 4.4 Schema `langgraph` (checkpointer, private to the AI service)
 
-These are the tables `langgraph-checkpoint-postgres` creates and migrates with `setup()`. They are used **only for resuming** and are never the source of truth for research results. Retention: a maintenance task in the AI service deletes checkpoints N days after the execution reaches a terminal state, and immediately when the execution no longer exists (D-04). The backend has no access to this schema, so the cleanup cannot live there.
+These are the tables `langgraph-checkpoint-postgres` creates and migrates with `setup()`. They are used **only for resuming** and are never the source of truth for research results. Retention: a maintenance task in the AI service deletes checkpoints 7 days after the execution reaches a terminal state, and immediately when the execution no longer exists (D-04). The backend has no access to this schema, so the cleanup cannot live there.
 
 ### 4.5 Enumerations (initial)
 

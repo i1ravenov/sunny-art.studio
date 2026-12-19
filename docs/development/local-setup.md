@@ -2,7 +2,7 @@
 
 **Status:** Phase 1. The stack runs locally with Docker Compose; sections for later phases are marked as such.
 
-The design behind the local environment is in [ADR-011](../architecture/decisions/ADR-011-local-development-environment.md) (still *Proposed*, decision D-13; emulators for SQS and S3 arrive with Phase 2).
+The design behind the local environment is in [ADR-011](../architecture/decisions/ADR-011-local-development-environment.md) (*Accepted*, decision D-13; the SQS emulator arrives with Phase 2, the S3 emulator with Phase 3).
 
 ## Prerequisites
 

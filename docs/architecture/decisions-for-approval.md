@@ -2,7 +2,7 @@
 
 **Status:** Partly decided on 2026-12-18 (see the decision record below). Nothing is implemented.
 **Date:** 2026-12-18
-**Related:** [`implementation-plan.md`](implementation-plan.md), ADRs in [`decisions/`](decisions/) (all *Proposed*)
+**Related:** [`implementation-plan.md`](implementation-plan.md), ADRs in [`decisions/`](decisions/) (status of each in its [README](decisions/README.md))
 
 How to answer: for each decision, reply **Approve**, **Reject**, or pick an alternative (for example, "D-08: option B"). Decisions marked ★ block Phase 0 or Phase 1, so they are needed first. ✔ marks a decision you approved.
 
@@ -35,7 +35,14 @@ This file was revised after a self-review on 2026-12-18. The changes are listed 
 | `correlation_id`, event envelope, `document.failure_code` | Consistency check requested | Schemas, data model, ADR-002, ADR-008, plan |
 | Spec §12 Cognito | Resolve to match D-07 | Spec 1.1 §12 and §14.1 |
 
-**Still open:** D-04, D-06, D-09 (task-to-model routing candidates only; the gateway architecture is decided by D-20), D-10, D-13, D-14, D-15, D-17, D-18 (a)–(h), and the inputs in plan Appendix A (search budget, Langfuse, DNS, license, language, deleted-document semantics). None of them blocks Phase 1. D-04 and D-13 are needed before Phase 2.
+**2026-12-19: D-04 and D-13 approved.** Both were then checked against the libraries (dependency resolution and primary sources; nothing was run).
+
+| Decision | Result | Where it is written down |
+|---|---|---|
+| D-04 Workflow checkpointing | **Approved**, with a **7-day** checkpoint retention after a terminal state | ADR-002 accepted for D-04, with "Checkpointing details"; data model §4.4; plan Phase 2 |
+| D-13 Local development environment | **Approved** | ADR-011 set to *Accepted*, with "Checks at approval"; plan Phase 2 |
+
+**Still open:** D-06, D-09 (task-to-model routing candidates only; the gateway architecture is decided by D-20), D-10, D-14, D-15, D-17, D-18 (a)–(h), and the inputs in plan Appendix A (search budget, Langfuse, DNS, license, language, deleted-document semantics). None of them blocks Phase 1 or Phase 2.
 
 **2026-12-19: per-agent model selection, BYOK and configurable agent teams.** Analysed in [model-routing-and-byok.md](model-routing-and-byok.md) (D-20 to D-27) and [agent-teams.md](agent-teams.md) (D-28 to D-39).
 
@@ -52,6 +59,21 @@ This file was revised after a self-review on 2026-12-18. The changes are listed 
 
 **Still open from these proposals:** D-21 (routing hierarchy; Phase 3 builds only the system layer), D-22 (embedding spaces, before Phase 4), D-23 to D-25 and D-27 (BYOK, billing, third-party providers; post-MVP), D-26 (superseded by agent-teams §19), D-34 to D-39 (deferred). Under D-09, only the task-to-model routing candidates remain open.
 
+**2026-12-19: Open Problem Discovery (validation milestone V1),** approved in principle with conditions. Details: [open-problem-discovery.md](open-problem-discovery.md), [ADR-016](decisions/ADR-016-open-problem-discovery.md).
+
+| Decision | Result | Your conditions |
+|---|---|---|
+| D-16 Roadmap | **Updated:** V1 added between Phase 2 and Phase 3 | The broader MVP stays general-purpose |
+| D-40 Milestone | **Approved** | Open Problem Discovery only. The move of Phase 3 and 5 work takes effect on implementation approval |
+| D-41 Model | **Approved:** local open-weight model for validation | No Bedrock or AWS cost; no Bedrock budget approved (including USD 30); a cloud comparison needs separate approval; temporary, not the production choice |
+| D-42 Domain model | **Approved** | `OpenProblem`, `ProblemMention` and evidence separate from `Claim`; independent status dimensions; literature status `NOT_CHECKED` |
+| D-43 `ANALYSIS` job subject | **Proposed** | Explain the change before ADR-002 is modified |
+| D-44 No agent teams in V1 | **Approved** | |
+| D-45 Dataset and criteria | Dataset **approved** with required categories; thresholds **proposed** | Test set not used for tuning; limitations documented |
+| D-46 Feasibility experiment | **Approved**, required before implementation | Disposable; no permanent architecture |
+
+ADR-002, ADR-005, ADR-006 and ADR-013 are unchanged. No completion reason is added.
+
 ## Summary
 
 | ID | Decision | Recommendation | Needed before | ADR |
@@ -59,7 +81,7 @@ This file was revised after a self-review on 2026-12-18. The changes are listed 
 | ★ D-01 ✔ | Data ownership and migrations | One PostgreSQL database with schemas `app` (Java writes), `research` (Python writes, Java reads) and `langgraph`. Flyway in the backend is the only migration owner. Separate DB roles enforce ownership. | Phase 1 | [ADR-004](decisions/ADR-004-data-ownership-and-migrations.md) |
 | ★ D-02 ✔ | Python→Java return channel | A `research.processing_event` table written in the same transaction as the artifacts, polled by the backend projector | Phase 2 | [ADR-002](decisions/ADR-002-async-processing.md) |
 | ★ D-03 ✔ | Job dispatch and recovery | SQS standard queues (`research-jobs`, `ingestion-jobs`, plus DLQs) fed by a transactional outbox; thin ID-only messages; the worker deletes the message once it holds a database lease (with fencing); the backend watchdog is the **only** recovery path; **no synchronous Java→Python calls** on the research path | Phase 2 | [ADR-001](decisions/ADR-001-polyglot-architecture.md), [ADR-002](decisions/ADR-002-async-processing.md) |
-| D-04 | Workflow checkpointing | LangGraph Postgres checkpointer in its own `langgraph` schema, whose DDL is managed by the library (documented exception to D-01); idempotent artifact writes | Phase 2 | [ADR-002](decisions/ADR-002-async-processing.md) |
+| D-04 ✔ | Workflow checkpointing | LangGraph Postgres checkpointer in its own `langgraph` schema, whose DDL is managed by the library (documented exception to D-01); idempotent artifact writes | Phase 2 | [ADR-002](decisions/ADR-002-async-processing.md) |
 | ★ D-05 ✔ | Execution status model | Keep the spec's 6 statuses. Add `current_stage`, `outcome` (COMPLETE/INCOMPLETE) and `completion_reason`. Cancellation is a flag, not a status. | Phase 2 | [ADR-005](decisions/ADR-005-execution-lifecycle.md) |
 | D-06 | Plan approval gate | None in the MVP. The plan is shown as soon as it is persisted, and the graph allows a gate to be added later. | Phase 3 | [ADR-005](decisions/ADR-005-execution-lifecycle.md) |
 | ★ D-07 ✔ | Authentication | BFF with an HttpOnly session cookie (Spring Security). Seeded dev login locally. **Cognito** as the identity provider on AWS (the spec lists it as "future"). Owner scoping from Phase 1. | Phase 1 (shape), Phase 8 (Cognito) | [ADR-007](decisions/ADR-007-authentication.md) |
@@ -68,7 +90,7 @@ This file was revised after a self-review on 2026-12-18. The changes are listed 
 | D-10 | Embeddings and vector storage | pgvector 0.8 on RDS PostgreSQL 17 (verified available), Bedrock Titan Text Embeddings V2 at 1024 dimensions (region availability checked once the region is chosen), HNSW with cosine distance, mandatory project filter | Phase 4 | [ADR-003](decisions/ADR-003-vector-storage.md) |
 | ★ D-11 ✔ | Evidence, verification and citation integrity | The LLM labels stance and quality; **deterministic versioned rules** compute the status; citations are evidence IDs only (FK-enforced); quotes are exact substrings; references come from the database; report reserve | Phase 3 (the model shapes Phase 0 contracts) | [ADR-006](decisions/ADR-006-evidence-and-citation-integrity.md) |
 | ★ D-12 ✔ | Service contracts | New top-level `contracts/` folder (not in the spec's layout): JSON Schema for messages, events, config and report; backend OpenAPI generated code-first, committed and drift-checked; hand-written models validated by contract tests | Phase 0 | [ADR-008](decisions/ADR-008-service-contracts.md) |
-| D-13 | Local development environment | Docker Compose; **fake AI mode by default** (no AWS needed); ElasticMQ for SQS and moto server for S3 (LocalStack now requires an account and token, so it is ruled out) | Phase 2 | [ADR-011](decisions/ADR-011-local-development-environment.md) |
+| D-13 ✔ | Local development environment | Docker Compose; **fake AI mode by default** (no AWS needed); ElasticMQ for SQS and moto server for S3 (LocalStack now requires an account and token, so it is ruled out) | Phase 2 | [ADR-011](decisions/ADR-011-local-development-environment.md) |
 | D-14 | AWS topology and cost posture | ECS Fargate, RDS PostgreSQL 17, CloudFront + S3 on the same origin, with `/api/*` going to an **internal** ALB through a CloudFront VPC origin; **no NAT Gateway in dev** (tasks in public subnets, locked down by security groups and NACLs); separate dev and prod accounts | Phase 8 | [ADR-012](decisions/ADR-012-aws-deployment-topology.md) |
 | D-15 | Langfuse hosting | Defer until Phase 7; use the `provider_call` table and logs until then. Then choose between Langfuse Cloud (data leaves AWS) and self-hosting (heavier, more components). | Phase 7 | ADR to be written in Phase 7 |
 | ★ D-16 ✔ | Roadmap and spec updates | Adopt the reordered roadmap (vertical slice in Phases 1–3, isolation from Phase 1, budgets from the first LLM call). Update `PRODUCT_SPEC.md` §15.1 and §21 to match. | Phase 0 | — |
@@ -120,7 +142,7 @@ This file was revised after a self-review on 2026-12-18. The changes are listed 
 
 ### D-04 — Workflow checkpointing
 
-- **Recommendation:** the `langgraph-checkpoint-postgres` saver in a `langgraph` schema. The library runs its own `setup()` migrations there, which is a documented exception to "Flyway owns all DDL". Checkpoints are used only to resume. Domain tables stay the source of truth. Checkpoints are purged N days after an execution ends.
+- **Recommendation:** the `langgraph-checkpoint-postgres` saver in a `langgraph` schema. The library runs its own `setup()` migrations there, which is a documented exception to "Flyway owns all DDL". Checkpoints are used only to resume. Domain tables stay the source of truth. Checkpoints are purged 7 days after an execution ends.
 - **Alternative:** no checkpointer; resume from domain state using per-stage completion markers. Simpler dependencies, but it means writing custom resume logic for each node.
 
 ### D-05 — Execution status model ★

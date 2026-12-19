@@ -3,7 +3,7 @@
 - **Status:** **Proposed.** The region input is decided (2026-12-18): `eu-central-1` with EU geographic inference profiles, subject to an availability check. The gateway architecture was decided by D-20 on 2026-12-19 ([ADR-013](ADR-013-provider-independent-llm-layer-and-model-routing.md), accepted for D-20) and this ADR is revised to match (see "Revision for D-20"). Still open under D-09: the task-to-model routing candidates, confirmed after the Phase 3 measurement.
 - **Date:** 2026-12-18 (revised in the self-review the same day: native structured outputs, inference profiles)
 - **Decision IDs:** D-09
-- **Related:** ADR-003, ADR-006; plan §6.4, §6.5
+- **Related:** ADR-003, ADR-006, ADR-016 (validation milestone V1 uses a local model as a temporary exception; this ADR's Bedrock design is unaffected); plan §6.4, §6.5
 
 ## Context
 

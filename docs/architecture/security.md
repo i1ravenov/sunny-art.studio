@@ -43,7 +43,7 @@
 | SEC-29 | **Escalation path.** If the Phase 9 threat model or a penetration test finds the residual risk too high, fetching and parsing move into a separate service whose task has **no IAM role at all**. That would be a new deployable and needs its own ADR. | Phase 9 threat model |
 | **Data protection** | | |
 | SEC-19 | Encryption in transit (TLS at CloudFront and ALB; TLS to RDS) and at rest (RDS, S3, SQS). | CDK assertions |
-| SEC-20 | Deletion: project deletion removes database rows and S3 objects (asynchronously); checkpoints are purged N days after a terminal state; Langfuse retention is configured if enabled. | Deletion integration tests |
+| SEC-20 | Deletion: project deletion removes database rows and S3 objects (asynchronously); checkpoints are purged 7 days after a terminal state; Langfuse retention is configured if enabled. | Deletion integration tests |
 | SEC-21 | Logs carry IDs, not content: no prompts, document text, cookies or tokens in application logs. | Log review, logging tests |
 | **Abuse and cost** | | |
 | SEC-22 | Per-execution budgets, per-user concurrency limits, per-user daily cost caps, and API rate limiting on mutating endpoints. | Limit tests |

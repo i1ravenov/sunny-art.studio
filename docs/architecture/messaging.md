@@ -1,7 +1,7 @@
 # Sunny Art — Asynchronous Messaging and Execution Lifecycle
 
 **Status:** Architecture baseline from Phase 0. Nothing described here is implemented yet.
-**Depends on decisions:** D-02, D-03, D-05 (approved, with clarifications). Checkpointing is D-04 (open). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
+**Depends on decisions:** D-02, D-03, D-05 (approved, with clarifications). Checkpointing is D-04 (approved). Parts that depend on an open decision may change when it is decided; see [decisions-for-approval.md](decisions-for-approval.md).
 **Origin:** moved from [implementation-plan.md](implementation-plan.md) §8 on 2026-12-18. Section numbers are kept, so a reference such as "§8.5" points to the same text wherever it lives; the [document map](overview.md#document-map) lists where each section is.
 
 ---
@@ -137,6 +137,7 @@ sequenceDiagram
 | Watchdog interval | 60 s (a lost worker is detected within lease duration + one interval, about 4 min) |
 | Maximum attempts per execution (`max_attempts`): 1 initial + 3 retries; crashes, redeliveries and graceful hand-offs all count | 4 |
 | Queue timeout (`QUEUED` → `FAILED`) | 30 min |
+| Checkpoint retention after a terminal state | 7 days |
 | Default maximum execution duration (deadline set at first start) | 20 min (approved, D-18) |
 | Report reserve (best effort, not a guarantee; §6.7) | 15% of the cost limit (and of the token limit, when one is set), plus 3 min |
 | Projector poll / SSE heartbeat | 1 s / 15 s |

@@ -36,7 +36,7 @@ The architecture was first written as one plan and split into these documents in
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|HTTPS| EDGE["CloudFront (AWS) / Vite dev server (local)"]
+    U[Browser] -->|HTTPS| EDGE["CloudFront (AWS) / nginx (local)"]
     EDGE -->|static assets| SPA[React SPA]
     EDGE -->|/api/* REST + SSE| BE[Java backend<br/>Spring Boot]
 

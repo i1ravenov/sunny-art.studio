@@ -1,6 +1,6 @@
 # Sunny Art — Architecture Review and Implementation Plan
 
-**Status:** The nine starred decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12, D-16, D-19) were approved on 2026-12-18 with clarifications, which are written into this plan. Your inputs on D-08, D-09 and D-18 (limits) are recorded. The other decisions are still open. Nothing described here is implemented yet.
+**Status:** The nine starred decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12, D-16, D-19) were approved on 2026-12-18 with clarifications, which are written into this plan. Your inputs on D-08, D-09 and D-18 (limits) are recorded. D-04 and D-13 were approved on 2026-12-19. The other decisions are still open (see the decision record). Nothing described here is implemented yet.
 **Date:** 2026-12-18
 **Inputs:** `CLAUDE.md`, `README.md`, `docs/PRODUCT_SPEC.md` (v1.0)
 **Decisions that need your approval:** [`decisions-for-approval.md`](decisions-for-approval.md) (D-01 to D-19). Supporting ADRs, all with status *Proposed*, are in [`decisions/`](decisions/).
@@ -435,6 +435,7 @@ The **vertical slice is Phases 1–3**. By the end of Phase 3, a real question g
 | 0 | Architecture baseline | Approved decisions, docs, contracts, repository hygiene | S | 0 |
 | 1 | Application foundation | Three services, database, project CRUD with isolation, CI | M | 1 (+ auth isolation from 9) |
 | 2 | Async lifecycle (walking skeleton) | Outbox → SQS → worker → events → SSE with a stub workflow | L | 2 |
+| V1 | Validation milestone: Open Problem Discovery (ADR-016) | Open problems extracted from one PDF with verified provenance, human review, export; local model | L | A narrow, early part of 3, 5 and the mathematics domain |
 | 3 | First real research slice | Real plan, search, sources, claims, statuses, cited report, budgets | L | Thin parts of 3, 4, 6 and 8 |
 | 4 | Evidence depth | Embeddings, cross-source evidence, rules v1, contradictions, independence, explorers | L | 4 (+ embeddings from 5) |
 | 5 | Documents and project RAG | Upload, extraction, ingestion, document retrieval in research | M | 5 |
@@ -475,7 +476,7 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
 
   **Approval (2026-12-18):** you approved the Phase 0 deliverables, subject to final consistency checks: the three additional events and the document failure codes, `OPEN_QUESTION`, and the report reserve (15%, 180 s) as best-effort configurable defaults with the token limit unlimited unless configured. The resulting documentation is the event catalogue in messaging.md §8.8 and the entries in the decision record. Spec §12 and §14.1 now reflect D-07.
 
-  **Acceptance criteria:** "contract schemas are valid and all examples validate" and "no document describes planned features as implemented" are met. "Every ADR has a final status" is **not** met: ADR-003, 009, 011 and 012 and parts of ADR-002 and 005 stay *Proposed* until D-04, D-06, D-09, D-10, D-13 and D-14 are decided. None of these blocks Phase 1; D-04 and D-13 are needed before Phase 2.
+  **Acceptance criteria:** "contract schemas are valid and all examples validate" and "no document describes planned features as implemented" are met. "Every ADR has a final status" is **not** met: ADR-003, 009, 011 and 012 and parts of ADR-002 and 005 stay *Proposed* until D-04, D-06, D-09, D-10, D-13 and D-14 are decided. (Update 2026-12-19: D-04 and D-13 are approved, so ADR-002 and ADR-011 are now *Accepted*.) None of these blocks Phase 1; D-04 and D-13 are needed before Phase 2.
 
 ### Phase 1 — Application foundation
 
@@ -533,7 +534,13 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
   - Local: ElasticMQ in Compose, with queues and DLQs created from its configuration file (D-13).
   - Frontend: start-research form, execution view (status, stage, live timeline, cancel), executions list, SSE hook with polling fallback.
 - **Files:** `backend/.../{research/,messaging/,events/,ops/}`, `db/migration/V2__execution_lifecycle.sql`; `ai-service/app/{worker/,contracts/,events/,workflows/registry.py,workflows/stub/graph.py,db/repositories/}`; `frontend/src/features/research/**`; `docker-compose.yml` (ElasticMQ), `scripts/local/elasticmq.conf`; `contracts/` updates.
-- **Dependencies:** Phase 1; D-02, D-03, D-04, D-05, D-13.
+- **Checks to build in (from the D-04 and D-13 approvals; details in ADR-002 and ADR-011):**
+  - First: prove the Java and Python AWS SDKs work against ElasticMQ 1.7.1.
+  - `V2` also creates the `langgraph` schema and grants `sunny_ai` `USAGE` and `CREATE`.
+  - Separate checkpoint pool (`search_path`, autocommit, dictionary rows); `setup()` under an advisory lock, tested with two workers starting together.
+  - `langgraph-checkpoint>=4.4.1`, `LANGGRAPH_STRICT_MSGPACK=true`, `durability="sync"`, 7-day checkpoint retention.
+  - Dummy AWS credentials in Compose; the endpoint override cannot be used in the `aws` profile.
+- **Dependencies:** Phase 1; D-02, D-03, D-04, D-05, D-13 (all approved).
 - **Acceptance criteria:**
   - `POST /research` returns 202 in under 300 ms locally. The status moves through PENDING, QUEUED, RUNNING and COMPLETED, and the UI updates live with less than 2 s lag.
   - Killing the worker mid-run leads to a watchdog re-dispatch, a resume from checkpoint and a single completion, with no duplicate events or rows (tests run with shortened lease and watchdog timings).
@@ -554,9 +561,23 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
   - SSE buffering by the Vite dev proxy. Mitigation: configure it, or call the backend directly in dev.
   - Real-AI work creeping into the stub. Mitigation: hold the line on scope.
 
+### Milestone V1 — Open Problem Discovery (validation)
+
+Added on 2026-12-19 (D-16 updated; D-40). Design, decisions and criteria: [open-problem-discovery.md](open-problem-discovery.md), [ADR-016](decisions/ADR-016-open-problem-discovery.md).
+
+- **Objective:** find out whether open problems can be extracted from a mathematical PDF, with verified provenance, well enough to be useful. Not a research platform.
+- **Before any implementation:** E0, a disposable extraction experiment on 3–5 documents; an annotated and frozen dataset; E1, a local model against a phrase-matching baseline; your go decision.
+- **Tasks (after go):** V1a document to text; V1b extraction; V1c review, export and validation.
+- **Model:** local open-weight, temporary for this milestone. No Bedrock or AWS cost.
+- **Dependencies:** Phase 2; D-17, D-18 (e, h), D-43. E0 and E1 need no production code.
+- **Takes from later phases (on implementation approval):** from Phase 3 the gateway core, `FakeAdapter`, budget guard, `provider_call`, `ObjectStorage` and `QuoteVerifier`; from Phase 5 upload, ingestion, page-aware chunking and source snapshots, without embeddings.
+- **Acceptance criteria and tests:** open-problem-discovery.md §12.
+- **Excluded:** Lean, proving, current-status checks, OCR, formula recognition, knowledge graph, cross-document deduplication, agent teams, cloud model evaluation.
+
 ### Phase 3 — First real research slice (single iteration): completes the vertical slice
 
 - **Objective:** a real question produces a plan, web search results, fetched sources, claims with verified quotes, rule-based statuses and a report with validated citations. Budgets are enforced from the first LLM call.
+- **After Milestone V1:** the gateway core, `FakeAdapter`, budget guard, `provider_call`, `ObjectStorage` and `QuoteVerifier` are expected to exist already and are extended here; `BedrockConverseAdapter` remains a Phase 3 task.
 - **Tasks.** This is the largest phase, so it is delivered in two milestones. Each one ends with a working, demonstrable system.
   - **Milestone 3a: real plan and real sources.**
     - Flyway `V3`: plan, subquestion, iteration, search query and result, source, snapshot, execution_source, chunk (no embedding yet), provider_call (with the agent and caller fields), and the minimal **`agent_instance` and `agent_run`** tables (D-33, approved 2026-12-19; data-model §4.3).
@@ -623,6 +644,7 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
 ### Phase 5 — Document ingestion and project RAG
 
 - **Objective:** users upload PDFs or text files, the documents are processed, and they are used and cited in research.
+- **After Milestone V1:** upload, extraction, page-aware chunking and snapshots are expected to exist already; this phase adds embeddings, project RAG and document deletion.
 - **Tasks:**
   - Backend: multipart upload (size cap, magic bytes, filename sanitization), SHA-256, S3 upload (private, encrypted), document metadata, outbox ingestion message, list, details, authorized download, and delete (through `document.deletion.requested`; accepted only for `READY` or `FAILED` documents, otherwise `409`; §8.8).
   - AI service: ingestion pipeline with the subprocess sandbox (pypdf, text decoding), page-aware chunking, embeddings, `source` and snapshot creation, events; deletion handler; the `retrieve_documents` node feeding claim extraction and evidence linking.
