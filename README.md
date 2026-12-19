@@ -85,21 +85,18 @@ The platform is designed to support specialized research domains without replaci
 
 ## 5. Research Domains
 
-The platform will evolve through multiple research domains.
+Sunny Art focuses on mathematics first. It is built on a reusable General Research Engine, so that other domains can follow.
 
-### General Research — MVP
+### Mathematical Research — MVP
 
 The initial domain focuses on:
 
-- Technical research.
-- Information analysis.
-- Literature exploration.
-- Document analysis.
-- Evidence-based reporting.
+- Document-based mathematical research.
+- Mathematical literature exploration.
+- Analysis of papers and other mathematical documents.
+- Evidence-backed knowledge discovery and reporting.
 
-### Mathematical Research — Future
-
-Potential capabilities:
+Areas of interest include:
 
 - Number theory.
 - Algebra.
@@ -107,8 +104,8 @@ Potential capabilities:
 - Probability and statistics.
 - Combinatorics and graph theory.
 - Optimization.
-- Symbolic and numerical experiments.
-- Formal proof verification using Lean 4 and Mathlib.
+
+Symbolic and numerical experiments, automated reasoning, and formal proof verification using Lean 4 and Mathlib are future capabilities, to be introduced incrementally based on validated product needs.
 
 ### Scientific Research — Future
 
@@ -120,7 +117,14 @@ Potential capabilities:
 - Computational experiments.
 - Evidence synthesis.
 
-Only General Research is included in the initial MVP scope.
+### Software and Technology Research — Future
+
+Potential capabilities:
+
+- Technical research.
+- Information analysis.
+
+Only Mathematical Research is included in the initial MVP scope.
 
 ## 6. Technology Stack
 
@@ -286,17 +290,25 @@ The main project documentation:
 
 ## 12. Development Principles
 
-- Keep the MVP focused on General Research.
+- Position sunny-art.studio as an AI-powered Mathematical Research Workspace.
+- Build a reusable General Research Engine as the foundation, while prioritizing mathematical research use cases.
+- Keep the MVP focused on document-based mathematical research and evidence-backed knowledge discovery.
 - Avoid premature microservices and unnecessary infrastructure.
 - Prefer deterministic code over LLM reasoning when appropriate.
+- Treat LLM outputs as candidate interpretations, not mathematical truth or proof.
 - Keep AI workflows bounded by time, iteration, and cost limits.
-- Preserve evidence provenance and citation traceability.
+- Preserve evidence provenance, exact source quotations, and citation traceability.
 - Treat external documents and retrieved content as untrusted input.
 - Use versioned contracts between Java and Python.
 - Persist important research execution state.
-- Introduce abstractions when justified by actual requirements.
+- Introduce mathematical domain concepts only when justified by concrete product capabilities.
+- Keep mathematical problem identity separate from individual source mentions.
+- Keep author assertions, current literature status, and system review status independent.
+- Do not claim that a mathematical problem is open without sufficient supporting evidence.
+- Introduce symbolic computation, automated reasoning, and formal verification incrementally, based on validated product needs.
 - Document significant architectural decisions.
 - Maintain automated tests and measurable research quality.
+- Avoid promising autonomous mathematical discovery or proof generation until experimentally demonstrated.
 
 ---
 
