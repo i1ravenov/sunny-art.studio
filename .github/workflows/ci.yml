@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Validate JSON Schemas and examples
         run: uv run --no-project --isolated --python 3.12 --with "jsonschema>=4.18" python contracts/validate.py
 
@@ -44,7 +44,7 @@ jobs:
         working-directory: ai-service
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: ai-service/uv.lock
