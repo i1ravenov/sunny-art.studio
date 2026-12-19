@@ -16,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -45,6 +46,15 @@ abstract class LifecycleTestBase extends IntegrationTest {
     @DynamicPropertySource
     static void queue(DynamicPropertyRegistry registry) {
         registry.add("sunny.sqs.endpoint", ElasticMqTestContainer::endpoint);
+    }
+
+    /**
+     * The database is shared with the other test classes, whose unpublished messages would
+     * otherwise fill the relay's batch ahead of the message under test.
+     */
+    @BeforeEach
+    void discardOtherTestsMessages() {
+        sql("UPDATE app.outbox_message SET published_at = now() WHERE published_at IS NULL");
     }
 
     record Run(TestUser user, UUID projectId, UUID id) {
