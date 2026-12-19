@@ -35,7 +35,22 @@ This file was revised after a self-review on 2026-12-18. The changes are listed 
 | `correlation_id`, event envelope, `document.failure_code` | Consistency check requested | Schemas, data model, ADR-002, ADR-008, plan |
 | Spec §12 Cognito | Resolve to match D-07 | Spec 1.1 §12 and §14.1 |
 
-**Still open:** D-04, D-06, D-09 (gateway design), D-10, D-13, D-14, D-15, D-17, D-18 (a)–(h), and the inputs in plan Appendix A (search budget, Langfuse, DNS, license, language, deleted-document semantics). None of them blocks Phase 1. D-04 and D-13 are needed before Phase 2.
+**Still open:** D-04, D-06, D-09 (task-to-model routing candidates only; the gateway architecture is decided by D-20), D-10, D-13, D-14, D-15, D-17, D-18 (a)–(h), and the inputs in plan Appendix A (search budget, Langfuse, DNS, license, language, deleted-document semantics). None of them blocks Phase 1. D-04 and D-13 are needed before Phase 2.
+
+**2026-12-19: per-agent model selection, BYOK and configurable agent teams.** Analysed in [model-routing-and-byok.md](model-routing-and-byok.md) (D-20 to D-27) and [agent-teams.md](agent-teams.md) (D-28 to D-39).
+
+| Decision | Result | Where it is written down |
+|---|---|---|
+| D-20 LLM gateway | **Approved with clarifications:** call metadata includes "`execution_id`, `agent_instance_id`, `agent_run_id`, `role_id`, provider, model and task type"; "keep the gateway independent of LangGraph"; "support non-agent/system-level calls without inventing agent identities" | ADR-013 (accepted for D-20); ADR-009 revised; ai-service-design §6.4; data model `provider_call` |
+| D-28 Configuration hierarchy | **Approved:** Archetype → Role → Team Specification → Agent Instance → Agent Run; "freeze versioned configuration snapshots for every execution"; "custom roles must not expand archetype capabilities, tools or output schemas" | ADR-015; agent-teams §0, §5.3, §11 |
+| D-29 Dispatcher | **Approved:** "dispatch work by capability/task type, not hardcoded role names"; "keep concurrency limits under our own explicit control"; Phase 3 uses "one built-in team equivalent to the currently planned research pipeline" | ADR-015; agent-teams §8.2, §8.3; research-workflow §6.6 |
+| D-30 Execution lease | **Approved:** one lease per execution, all its agents in the same worker; Phase 3 load tests measure "database lock contention, transaction latency, event ordering and fencing correctness" | ADR-002 clarification; agent-teams §8.7; plan Phase 3 |
+| D-31, D-32 Evidence and communication | **Approved:** "all agent outputs must pass the same evidence validation and citation checks"; agents communicate "exclusively through validated research artifacts. No free-form agent-to-agent chat." | ADR-006 decision 9; ADR-015 |
+| D-33 Agent persistence | **Approved:** minimal `agent_instance` and `agent_run` persistence in Phase 3, with idempotency and fencing, artifact references instead of payloads, agent statuses separate from execution statuses; "do not introduce team configuration UI or user-configurable teams in Phase 3" | Data model §4.3; ADR-005 clarification; agent-teams §7.3; plan Phase 3 |
+| Execution budget | **Clarified:** "The total execution spend must never exceed the approved execution budget. Increasing the number of agents does not increase that budget." Reservations concurrency-safe; unspent allocations return to the shared budget | agent-teams §12; ADR-015 decision 8; ai-service-design §6.4 |
+| Scope | **Decided:** D-34 to D-39 deferred; BYOK, multiple providers, custom roles, dynamic agent creation and distributed execution across workers are not part of the MVP; Amazon Bedrock AgentCore is not in the current implementation scope (LangGraph and our own orchestration stay); Phase 1 and Phase 2 unchanged | agent-teams §0; ADR-013; ADR-015 |
+
+**Still open from these proposals:** D-21 (routing hierarchy; Phase 3 builds only the system layer), D-22 (embedding spaces, before Phase 4), D-23 to D-25 and D-27 (BYOK, billing, third-party providers; post-MVP), D-26 (superseded by agent-teams §19), D-34 to D-39 (deferred). Under D-09, only the task-to-model routing candidates remain open.
 
 ## Summary
 

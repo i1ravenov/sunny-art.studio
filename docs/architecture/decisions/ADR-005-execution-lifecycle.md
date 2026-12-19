@@ -33,6 +33,7 @@ Spec §15.1 defines the statuses `PENDING`, `QUEUED`, `RUNNING`, `COMPLETED`, `F
 - **Cancellation** sets `cancel_requested_at`. A job that is `PENDING` or `QUEUED` is cancelled by the backend immediately. A `RUNNING` job stops at the next node boundary when the worker emits `EXECUTION_CANCELLED`. The watchdog forces `CANCELLED` after a grace period.
 - **No plan-approval gate in the MVP.** Planning is a separate first node that persists the plan and emits `PLAN_CREATED`. A gate can be added later as a LangGraph interrupt plus one new status, without restructuring.
 - **Retries never rewrite history.** A retry is a new execution linked through `parent_execution_id`.
+- **Agent statuses are separate (clarification, D-33, approved 2026-12-19).** Agent instances and agent runs ([ADR-015](ADR-015-configurable-agent-teams.md)) have their own statuses in `research.agent_instance` and `research.agent_run`. They never drive the execution state machine and add no execution status or failure code; a required stage that fails ends the execution with the existing failure codes.
 
 ## How it works
 

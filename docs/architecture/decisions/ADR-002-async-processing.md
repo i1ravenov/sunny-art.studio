@@ -82,6 +82,8 @@ A partial unique index allows **at most one open run per subject**, and all leas
 
 Safety rests on the lease transaction, not on timing. The visibility timeout and lease duration only decide how quickly abandoned work is picked up.
 
+**Agents within an execution (clarification, D-30, approved 2026-12-19).** One lease per execution covers all of its agents ([ADR-015](ADR-015-configurable-agent-teams.md)); every agent runs in the worker that holds the lease, and agent runs are not leased separately. Agent rows (`agent_instance`, `agent_run`) are written through the same lease-fenced transactions as all other artifacts. Phase 3 load tests measure lock contention on the execution's `job_run` row, write-transaction latency, event ordering and fencing correctness. No behavior described above changes.
+
 ## How it works
 
 - **Transactional outbox.** Committing a database row and sending a message cannot be made atomic across two systems. Writing the message *into the database* in the same transaction makes it atomic. A separate relay then copies it to SQS and may send it more than once, so consumers must tolerate duplicates.

@@ -364,7 +364,7 @@ AWS Budgets per account with email alerts. Mandatory tags (`project=sunny-art`, 
 
 ### 10.2 Deterministic AI testing
 
-- `AI_MODE=fake` turns on `FakeLlmGateway`, `FakeEmbeddingGateway` and `FakeSearchProvider`, together with a **fixture corpus** of HTML pages and PDFs served by a local fixture server. Real `SafeFetcher` code runs against it; the test configuration allowlists the fixture host.
+- `AI_MODE=fake` turns on the LLM gateway's `FakeAdapter`, `FakeEmbeddingGateway` and `FakeSearchProvider`, together with a **fixture corpus** of HTML pages and PDFs served by a local fixture server. Real `SafeFetcher` code runs against it; the test configuration allowlists the fixture host.
 - Golden tests pin the important *structural* outputs (number of claims, citation validity, statuses), not exact prose.
 - Gateway tests use `botocore.stub.Stubber` for throttling, malformed tool output, the repair attempt and timeouts.
 
@@ -461,7 +461,7 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
 - **Acceptance criteria:** every ADR has a final status. Contract schemas are valid and all examples validate. No document describes planned features as implemented.
 - **Tests:** schema and example validation run locally (automated in Phase 1 CI).
 - **Risks:** over-specifying contracts before code exists. Mitigation: keep v1 minimal and evolve it additively.
-- **Progress (2026-12-18), awaiting your review:**
+- **Progress (2026-12-18; you approved the Phase 0 deliverables the same day, after the final consistency checks):**
 
   | Task | State |
   |---|---|
@@ -535,8 +535,9 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
 - **Objective:** a real question produces a plan, web search results, fetched sources, claims with verified quotes, rule-based statuses and a report with validated citations. Budgets are enforced from the first LLM call.
 - **Tasks.** This is the largest phase, so it is delivered in two milestones. Each one ends with a working, demonstrable system.
   - **Milestone 3a: real plan and real sources.**
-    - Flyway `V3`: plan, subquestion, iteration, search query and result, source, snapshot, execution_source, chunk (no embedding yet), provider_call.
-    - AI service core: `LlmGateway` (Bedrock Converse and fake), price catalogue, `BudgetGuard` with report reserve, prompt registry.
+    - Flyway `V3`: plan, subquestion, iteration, search query and result, source, snapshot, execution_source, chunk (no embedding yet), provider_call (with the agent and caller fields), and the minimal **`agent_instance` and `agent_run`** tables (D-33, approved 2026-12-19; data-model §4.3).
+    - AI service core: `LlmGateway` as a provider-neutral core with `BedrockConverseAdapter` and `FakeAdapter` (D-20; no LangGraph dependency; full call metadata; system-level calls without agent identities), model profiles, price catalogue, `BudgetGuard` with report reserve and a concurrency-safe budget ledger, prompt registry.
+    - Agents (D-28 to D-33): archetypes and predefined roles as data, the built-in `standard` team equivalent to the planned pipeline, a capability-based dispatcher with `Send` fan-out and our own concurrency limits, agent runs that record failures instead of raising, `agent_instance` and `agent_run` records written in lease-fenced transactions. **No team configuration UI and no user-configurable teams.**
     - Planning and search: the `plan` node, `generate_queries`, the `SearchProvider` protocol with Tavily (discovery only: result URLs, titles and snippets; Tavily's extracted page content is not requested and never used as evidence) and a fake, `select_sources`.
     - Fetching: `SafeFetcher` (SSRF guard, robots, limits), HTML extraction, normalization, SHA-256, deterministic chunking, raw bytes stored through `ObjectStorage` (S3 adapter; moto server in Compose, D-13).
     - Backend and frontend: plan view, sources list, usage summary. The stub report from Phase 2 stays in place.
@@ -554,11 +555,13 @@ Phase 8 (AWS) can be moved up to straight after Phase 3 if you want cloud feedba
   - Bedrock in `eu-central-1`: the chosen Claude models are available through EU geographic inference profiles (`aws bedrock list-inference-profiles --region eu-central-1`) and model access is granted; Titan Text Embeddings V2 is available in-region (needed from Phase 4).
   - Bedrock's current data-use terms (§11 note).
 - **Acceptance criteria:**
+  - Agents (D-29, D-33): a graph test with a two-extractor team runs without code changes; one failed run inside a fan-out keeps its siblings' results and is disclosed; every agent's `provider_call` carries execution, agent instance, agent run, role, provider, model and task type, and system-level calls carry none; re-running a crashed execution creates no duplicate agent rows; each run's totals equal the sum of its provider calls; under parallel agents the total estimated spend never exceeds the execution budget.
+  - Load tests (D-30): lock wait on the execution's `job_run` row, write-transaction latency (p50/p95/p99), gap-free in-order event `seq`, and no writes from a superseded worker, measured with fan-outs above the parallel cap; results recorded.
   - In fake mode, the full graph completes deterministically in CI E2E. Every citation resolves to evidence whose quote is a verified substring of the stored snapshot text.
   - On the 5 seed tasks with real providers: zero invalid citations (enforced by the validator); every FINDING or CONCLUSION block is cited or downgraded; each run stays within its configured budget; tokens and estimated cost are visible per execution.
   - A forced budget exhaustion gives COMPLETED with outcome INCOMPLETE, and the report explains why.
   - The SSRF and prompt-injection test suites pass.
-- **Tests:** SSRF table, fetcher (respx), extraction on fixtures, chunker, quote verifier, citation validator (including adversarial cases), budget guard, rules v0, pricing; gateway tests with Stubber; graph golden tests (fake mode); injection fixtures; backend read API and authorization matrix additions; report viewer component tests; E2E.
+- **Tests:** SSRF table, fetcher (respx), extraction on fixtures, chunker, quote verifier, citation validator (including adversarial cases), budget guard and ledger concurrency, rules v0, pricing; gateway tests with Stubber, adapter tests, an import-linter rule (no LangGraph in `llm/`, no provider SDKs in `workflows/`); dispatcher and fan-out failure tests; agent-record idempotency and fencing tests; Phase 3 load tests (D-30); graph golden tests (fake mode); injection fixtures; backend read API and authorization matrix additions; report viewer component tests; E2E.
 - **Risks:**
   - Extraction quality on real sites (R-10).
   - Structured-output failures. Mitigation: the repair attempt plus metrics.

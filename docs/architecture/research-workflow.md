@@ -12,6 +12,8 @@
 
 **State.** The state holds IDs only and stays small: `execution_id`, `project_id`, `config`, `iteration_no`, `plan_id`, `open_subquestion_ids`, `snapshot_ids_this_iteration`, `claim_ids`, `stop_reason`. Budget is *not* kept in state: the guard reads the sum from `provider_call`, which is the source of truth.
 
+**Agents and dispatch (D-28 to D-33, approved 2026-12-19; [agent-teams.md](agent-teams.md)).** The graph is the `STANDARD_PIPELINE` pattern run by the built-in `standard` team: one agent per predefined role (`planner`, `researcher`, `claim_extractor`, `report_writer` in Phase 3), equivalent to the pipeline below. Stages request a capability; the dispatcher sends work items (for example one per subquestion) to the agents that have it, fanning out with `Send` under our own concurrency limits. Each agent run catches and records its own failure instead of raising, so sibling results are kept. Agents and runs are recorded in `agent_instance` and `agent_run` (data-model §4.3). Deterministic steps are not agents and run the same way for every team.
+
 **Guard wrapper.** Before every node, check the lease, cancellation, the deadline and the budget. Emit `STAGE_CHANGED` when the stage changes, and `USAGE_UPDATED` (cumulative totals) after a node that recorded provider calls. When it finds an acknowledged cancellation, it writes the evidence summary and then `EXECUTION_CANCELLED`. Long nodes (fetching many sources, extracting claims per subquestion) also go through the guard between items, because every provider call does. This bounds how far a single node can overrun the deadline or delay a cancellation.
 
 | # | Node | Kind | Writes | Events | Phase |

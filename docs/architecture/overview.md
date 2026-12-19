@@ -24,6 +24,8 @@ The architecture was first written as one plan and split into these documents in
 | §11 | Security requirements | [security.md](security.md) |
 | §12 | Phased roadmap | [implementation-plan.md](implementation-plan.md) |
 | — | Decisions and their status | [decisions-for-approval.md](decisions-for-approval.md), [decisions/](decisions/README.md) |
+| — | Per-agent model selection and BYOK (2026-12-19; D-20 approved, the rest open) | [model-routing-and-byok.md](model-routing-and-byok.md) |
+| — | Configurable agent teams (2026-12-19; D-28 to D-33 approved, the rest deferred) | [agent-teams.md](agent-teams.md) |
 | — | Message, event, config and report schemas | [`contracts/`](../../contracts/README.md) |
 
 ---

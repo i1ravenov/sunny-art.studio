@@ -1,6 +1,6 @@
 # ADR-009: LLM gateway and model selection
 
-- **Status:** **Proposed.** The region input is decided (2026-12-18): `eu-central-1` with EU geographic inference profiles, subject to an availability check. The gateway design itself awaits approval of D-09.
+- **Status:** **Proposed.** The region input is decided (2026-12-18): `eu-central-1` with EU geographic inference profiles, subject to an availability check. The gateway architecture was decided by D-20 on 2026-12-19 ([ADR-013](ADR-013-provider-independent-llm-layer-and-model-routing.md), accepted for D-20) and this ADR is revised to match (see "Revision for D-20"). Still open under D-09: the task-to-model routing candidates, confirmed after the Phase 3 measurement.
 - **Date:** 2026-12-18 (revised in the self-review the same day: native structured outputs, inference profiles)
 - **Decision IDs:** D-09
 - **Related:** ADR-003, ADR-006; plan §6.4, §6.5
@@ -33,14 +33,18 @@ Adopt **A**:
 
 - `LlmGateway.generate_structured(task, prompt_ref, inputs, schema, ctx) -> StructuredResult[T]`.
 - **Region and routing of model traffic (your decision, 2026-12-18):** `eu-central-1` (Frankfurt) with **EU geographic inference profiles** (`eu.` prefix), so prompts and documents are processed only in EU regions. Prices carry the geographic premium (about 10%), which the price catalogue includes. The IAM statement lists the foundation-model ARNs in every EU region the profile can route to. Titan Text Embeddings V2 does not use inference profiles; it is called in-region in `eu-central-1` (AWS documentation lists it there). **Condition:** before Phase 3 integration, confirm with `aws bedrock list-inference-profiles --region eu-central-1` and the console's model access page that the chosen Claude models have EU profiles and access is granted, and that Titan V2 is available in-region. If a model is missing, choose another EU-available model and record it here; global profiles are used only with your approval.
-- **Routing by task** (configuration, not code): a stronger model for `PLANNING`, `GAP_ANALYSIS` and `REPORTING` (candidate: a current Claude Sonnet model), and a faster, cheaper model for `CLAIM_EXTRACTION`, `STANCE_CLASSIFICATION` and `CONFLICT_CHECK` (candidate: a current Claude Haiku model). The final choice follows the Phase 3 cost and quality measurement. Inference profile IDs are pinned per environment. Global profiles by default, a geographic profile if you need data residency (Appendix A-2). A fallback model per task is optional.
-- **Structured output:** native structured outputs with a schema generated from the Pydantic model. A unit test sends every output schema through Bedrock's supported-subset rules. Models without structured outputs use one forced tool with `strict` input validation. The output is always validated with Pydantic. A validation error, including output truncated by `maxTokens`, gets one repair attempt carrying the error, then `INVALID_OUTPUT`.
+- **Routing by task** (configuration, not code): a stronger model for `PLANNING`, `GAP_ANALYSIS` and `REPORTING` (candidate: a current Claude Sonnet model), and a faster, cheaper model for `CLAIM_EXTRACTION`, `STANCE_CLASSIFICATION` and `CONFLICT_CHECK` (candidate: a current Claude Haiku model). The final choice follows the Phase 3 cost and quality measurement. Inference profile IDs are pinned per environment. Models are called through EU geographic inference profiles, as decided above; global profiles only with your approval. A fallback model per task is optional (platform models only, ADR-013 decision 6).
+- **Structured output:** native structured outputs with a schema generated from the Pydantic model. A unit test sends every output schema through Bedrock's supported-subset rules. The strategy is chosen from the model profile's capabilities (ADR-013 decision 3): native schema output, else a strict tool with automatic tool choice (forced tool choice only where the profile allows it; Anthropic documents that its newest models reject forced tool choice), else validated JSON text for qualified models. The output is always validated with Pydantic. A validation error, including output truncated by `maxTokens`, gets one repair attempt carrying the error, then `INVALID_MODEL_OUTPUT`.
 - **Resilience:** per-call timeout; bounded exponential backoff with jitter on throttling and 5xx responses.
 - **Budget guard** before every call: cancellation, deadline, and a conservative pre-flight estimate against the remaining budget (the report reserve is available only to `REPORTING`). Parallel calls within an execution reserve their estimate first.
 - **Accounting:** every call, including failures, writes a `research.provider_call` row: inference profile, model parameters, task, prompt id and version, token usage as reported by Bedrock, latency, and estimated cost from a **versioned price catalogue** (geographic profiles priced with their premium).
-- **`FakeLlmGateway`** for local development, CI and graph tests (deterministic fixtures).
+- **`FakeAdapter`** (formerly `FakeLlmGateway`) behind the gateway core, for local development, CI and graph tests (deterministic fixtures).
 - The embeddings `EmbeddingGateway` follows the same pattern (ADR-003).
 - **IAM:** `bedrock:InvokeModel` (which authorizes Converse) on the approved inference-profile ARNs and the foundation-model ARNs they route to.
+
+### Revision for D-20 (2026-12-19)
+
+The gateway is split into a provider-neutral core and provider adapters (ADR-013): `LlmGateway.generate_structured` keeps its signature for nodes; below it, the core does routing, budget checks with concurrency-safe reservations, the structured-output strategy, validation and repair, retries and accounting, and calls a `BedrockConverseAdapter` (or the `FakeAdapter`) through a credential resolver that returns the worker's own IAM role. Every call records execution, agent instance, agent run, role, provider, model and task type; system-level calls record no agent fields. The gateway does not depend on LangGraph. The `FakeLlmGateway` above becomes the `FakeAdapter`.
 
 ## How it works
 
@@ -51,7 +55,7 @@ The Converse API normalizes messages, tool definitions and usage reporting acros
 - The gateway is a small amount of in-house code that has to be maintained.
 - Provider-specific features such as prompt caching are added deliberately inside the gateway when they pay off.
 - Output schemas must stay inside Bedrock's supported JSON Schema subset; the unit test catches violations before a deploy.
-- Moving to another provider means a new gateway implementation, with no workflow changes.
+- Moving to another provider means a new adapter behind the same gateway core (ADR-013), with no workflow changes.
 
 ## Revisit when
 

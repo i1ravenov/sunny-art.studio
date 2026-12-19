@@ -29,7 +29,7 @@ ai-service/app/
 ├── config.py               # pydantic-settings; AI_MODE=fake|live
 ├── db/                     # pool, transaction helper (lease-fenced), repositories/
 ├── events/                 # event writer (per-subject seq), payload models
-├── llm/                    # gateway.py, bedrock.py, fake.py, structured.py, pricing.py
+├── llm/                    # core.py (gateway core), adapters/{bedrock_converse,fake}.py, profiles.py, credentials.py, structured.py, pricing.py, budget_ledger.py; no LangGraph imports
 ├── embeddings/             # gateway.py, bedrock.py, fake.py
 ├── budget/                 # guard.py (tokens, cost, time, report reserve)
 ├── prompts/                # *.md with front matter (id, version) + registry.py
@@ -43,7 +43,8 @@ ai-service/app/
 ├── workflows/
 │   ├── registry.py         # ResearchDomain -> graph factory
 │   ├── stub/graph.py       # Phase 2 walking skeleton
-│   └── general/            # graph.py, state.py, guard.py, nodes/*.py
+│   └── general/            # graph.py (STANDARD_PIPELINE), state.py, guard.py, nodes/*.py
+├── agents/                 # archetypes.py, roles.py (predefined roles as data), teams.py (built-in `standard` team), dispatcher.py (capability-based Send fan-out, concurrency limits), records.py (agent_instance, agent_run)
 ├── observability/          # logging context, EMF metrics, optional Langfuse
 └── evaluation/             # benchmark runner, metrics, judges (Phase 3 seed, Phase 7 full)
 ai-service/tests/{unit,integration,graph,contract,fixtures}/
@@ -76,11 +77,13 @@ class LlmGateway(Protocol):
 ```
 
 - **Task-based model routing.** For example, `PLANNING`, `REPORTING` and `GAP_ANALYSIS` go to a stronger model (a Claude Sonnet-class model); `CLAIM_EXTRACTION` and `STANCE_CLASSIFICATION` go to a faster, cheaper one (a Claude Haiku-class model). The mapping lives in configuration. Current Claude models on Bedrock are called through **inference profile IDs** (`global.…` or a geography prefix such as `eu.…`), not bare model IDs (ADR-009).
-- **Structured output.** Uses the Bedrock Converse API with **native structured outputs** (a JSON schema in `outputConfig.textFormat`, generally available for Claude models since February 2026), with the schema generated from the Pydantic model. Bedrock accepts only a subset of JSON Schema 2020-12, so a unit test sends every output schema through that check. A forced, strict tool call is the fallback for models without structured outputs. Output is still validated with Pydantic. Output cut off by `maxTokens` is invalid JSON and is treated as a validation error. On a validation error, there is **one repair attempt** that includes the error. Then the call fails with `INVALID_OUTPUT`.
+- **Structured output.** Uses the Bedrock Converse API with **native structured outputs** (a JSON schema in `outputConfig.textFormat`, generally available for Claude models since February 2026), with the schema generated from the Pydantic model. Bedrock accepts only a subset of JSON Schema 2020-12, so a unit test sends every output schema through that check. For models without native structured outputs, the strategy follows the model profile (D-20, ADR-013): a strict tool with automatic tool choice (forced tool choice only where the profile allows it), else validated JSON text for models qualified for the task. Output is still validated with Pydantic. Output cut off by `maxTokens` is invalid JSON and is treated as a validation error. On a validation error, there is **one repair attempt** that includes the error. Then the call fails with `INVALID_MODEL_OUTPUT`.
 - **Resilience.** Per-call timeout. Exponential backoff with jitter on throttling and 5xx (bounded attempts and total time). No retry on validation errors other than the single repair attempt.
-- **Budget guard first.** Before every call, the guard checks cancellation and the deadline, then compares a conservative pre-flight estimate (characters ÷ 3, plus `max_tokens`, which bounds the output) with the remaining budget, excluding the report reserve unless `task == REPORTING`. Calls that run in parallel within one execution **reserve** their estimate in process before calling and settle it afterwards. Only the single lease holder runs an execution, so an in-process counter is enough to stop parallel calls from jointly overspending.
+- **Budget guard first.** Before every call, the guard checks cancellation and the deadline, then compares a conservative pre-flight estimate (characters ÷ 3, plus `max_tokens`, which bounds the output) with the remaining budget, excluding the report reserve unless `task == REPORTING`. Calls that run in parallel within one execution **reserve** their estimate in a lock-guarded in-process ledger before calling and settle it to the actual usage afterwards; unspent reservations return to the shared execution budget. Only the single lease holder runs an execution, so one ledger is enough to stop parallel agents from jointly overspending. **The total execution spend must never exceed the approved execution budget. Increasing the number of agents does not increase that budget.** After a takeover the ledger is rebuilt from `provider_call`.
 - **Every call is recorded** in `provider_call`, including failures, with prompt id and version, model, token usage as reported by Bedrock, latency, and estimated cost from the versioned price catalogue.
-- **`FakeLlmGateway`** returns deterministic responses keyed by `(task, fixture)`. It is used in local development, CI and graph tests.
+- **Provider-independent core (D-20, approved 2026-12-19; ADR-013).** The gateway is a provider-neutral core plus adapters: `BedrockConverseAdapter` (the only MVP provider) and `FakeAdapter`. Model profiles describe limits, capabilities and prices; the structured-output strategy follows the profile. The core does not depend on LangGraph (import-linter rule), so nodes, the ingestion pipeline and the evaluation runner use it alike.
+- **Call metadata.** The `CallContext` carries `caller_kind`, `execution_id` (or `document_id`), `agent_instance_id`, `agent_run_id`, `role_key` and `role_version`, and every `provider_call` row records them together with provider, model and task type. System-level calls (`caller_kind = SYSTEM`) carry no agent or role fields; no placeholder agents are created.
+- **`FakeAdapter`** (formerly `FakeLlmGateway`) returns deterministic responses keyed by `(task, fixture)` behind the real gateway core, so budgets, validation and accounting are exercised in local development, CI and graph tests.
 
 ### 6.5 Prompt and content isolation
 

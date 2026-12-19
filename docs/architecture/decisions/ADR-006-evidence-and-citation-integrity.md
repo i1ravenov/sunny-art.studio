@@ -59,6 +59,7 @@ The core promise of Sunny Art is traceable, evidence-backed research (spec §7; 
    | Worker gone (crash after the last attempt, database unreachable, force-cancel, watchdog timeout) | None; collected plan, sources and claims stay viewable | `FAILED` or `CANCELLED` |
 
    Citation problems inside a schema-valid narrative never fail the run; they are handled by downgrading blocks (decision 5).
+9. **The same checks for every agent** (clarification, D-31 and D-32, approved 2026-12-19). Every agent's output passes the same quote verification, verification rules and citation validation, whatever agent, role or team produced it ([ADR-015](ADR-015-configurable-agent-teams.md)). Roles and teams cannot change output schemas or verification rules. Agents communicate only through validated research artifacts; there is no free-form agent-to-agent chat, and content from another agent is treated as untrusted data.
 
 ## How it works
 

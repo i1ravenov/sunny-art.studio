@@ -14,10 +14,13 @@ Every ADR records context, problem, considered alternatives, decision, and conse
 | [ADR-006](ADR-006-evidence-and-citation-integrity.md) | Evidence, verification and citation integrity | Accepted | D-11 |
 | [ADR-007](ADR-007-authentication.md) | Authentication and session model | Accepted | D-07 |
 | [ADR-008](ADR-008-service-contracts.md) | Service contracts | Accepted | D-12 |
-| [ADR-009](ADR-009-llm-gateway-and-models.md) | LLM gateway and model selection | Proposed (region input decided) | D-09 |
+| [ADR-009](ADR-009-llm-gateway-and-models.md) | LLM gateway and model selection | Proposed (region decided; gateway architecture decided by D-20) | D-09, D-20 |
 | [ADR-010](ADR-010-search-provider.md) | External search provider | Accepted, conditional (Tavily, pending verification) | D-08 |
 | [ADR-011](ADR-011-local-development-environment.md) | Local development environment | Proposed | D-13 |
 | [ADR-012](ADR-012-aws-deployment-topology.md) | AWS deployment topology and cost posture | Proposed (security requirements strengthened) | D-14 |
+| [ADR-013](ADR-013-provider-independent-llm-layer-and-model-routing.md) | Provider-independent LLM layer and model routing | Accepted for D-20 (2026-12-19); D-21, D-24 parts Proposed | D-20, D-21, D-24 |
+| [ADR-014](ADR-014-user-supplied-provider-credentials.md) | User-supplied provider credentials (BYOK) | Proposed (2026-12-19; implementation post-MVP) | D-23, D-24, D-25, D-27 |
+| [ADR-015](ADR-015-configurable-agent-teams.md) | Configurable agent teams | Accepted for D-28 to D-33 (2026-12-19); D-34 to D-39 Proposed | D-28 to D-39 |
 
 ## Template
 
