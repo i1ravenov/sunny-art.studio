@@ -19,7 +19,7 @@
     <properties>
         <java.version>25</java.version>
         <springdoc.version>3.3.0</springdoc.version>
-        <aws.sdk.version>2.61.4</aws.sdk.version>
+        <aws.sdk.version>2.61.6</aws.sdk.version>
         <json-schema-validator.version>3.0.9</json-schema-validator.version>
         <openapi.update>false</openapi.update>
     </properties>
